@@ -1,0 +1,17 @@
+{
+  "id": "baqueira-beret",
+  "name": "Baqueira-Beret",
+  "country": "ES",
+  "bbox": [
+    42.625,
+    0.845,
+    42.775,
+    1.045
+  ],
+  "center": [
+    0.945,
+    42.7
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

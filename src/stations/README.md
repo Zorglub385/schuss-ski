@@ -12,8 +12,8 @@ Minimum :
 }
 ```
 
-`bbox` = sud, ouest, nord, est : un rectangle qui contient les pistes et remontées **sans** toucher une station voisine. Pistes, remontées, services et limite sont ensuite calculés depuis OpenStreetMap.
+`bbox` = sud, ouest, nord, est : un rectangle qui contient les pistes et remontées (les stations voisines sont écartées automatiquement si elles sont séparées de plus de 700 m). Pistes, remontées, services et limite sont ensuite calculés depuis OpenStreetMap.
 
-Facultatif : `center`, `order`, `outing`, `weatherAltitude`, `boundary` (marges en mètres), `links` (`bulletin`, `webcams`, `observations`), `marketing`, `lifts`, `sources` (exemple complet : `ax.json`).
+Facultatif : `center`, `country` (FR, AD, ES), `nordic`, `clusterGapMeters`, `weatherAltitude`, `boundary` (marges en mètres), `links` (`bulletin`, `webcams`, `observations`), `marketing`, `lifts`, `sources` (exemple complet : `ax.json`).
 
 Laisser `verified` à `false` tant que le contour n'a pas été contrôlé à l'écran avec les données réelles. `npm test` vérifie tous les fichiers.

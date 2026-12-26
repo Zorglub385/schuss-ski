@@ -3,10 +3,15 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// adresse publique, nécessaire aux aperçus de liens (WhatsApp, etc.)
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const SITE_URL = process.env.SITE_URL ?? (host ? `https://${host}` : '')
+
 export default defineConfig({
   base: './',
   worker: { format: 'es' },
   plugins: [
+    { name: 'site-url', transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL) },
     react(),
     tailwindcss(),
     VitePWA({
@@ -31,6 +36,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,woff2}'],
+        globIgnores: ['og.png'],
         maximumFileSizeToCacheInBytes: 4_000_000,
         clientsClaim: true,
         runtimeCaching: [

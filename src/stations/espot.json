@@ -1,0 +1,17 @@
+{
+  "id": "espot",
+  "name": "Espot",
+  "country": "ES",
+  "bbox": [
+    42.52,
+    1.035,
+    42.6,
+    1.145
+  ],
+  "center": [
+    1.09,
+    42.56
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

@@ -1,13 +1,12 @@
 {
   "id": "piau",
   "name": "Piau-Engaly",
-  "order": 3,
-  "outing": "23 janvier 2027",
+  "country": "FR",
   "bbox": [
-    42.749,
-    0.113,
-    42.819,
-    0.203
+    42.744,
+    0.103,
+    42.824,
+    0.213
   ],
   "center": [
     0.158,

@@ -1,0 +1,17 @@
+{
+  "id": "err-puigmal",
+  "name": "Err-Puigmal",
+  "country": "FR",
+  "bbox": [
+    42.365,
+    2.03,
+    42.445,
+    2.14
+  ],
+  "center": [
+    2.085,
+    42.405
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

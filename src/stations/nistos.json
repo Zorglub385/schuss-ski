@@ -1,0 +1,18 @@
+{
+  "id": "nistos",
+  "name": "Nistos-Cap Nestès",
+  "country": "FR",
+  "bbox": [
+    42.925,
+    0.35,
+    43.025,
+    0.49
+  ],
+  "center": [
+    0.42,
+    42.975
+  ],
+  "verified": false,
+  "weatherAltitude": 1700,
+  "nordic": true
+}

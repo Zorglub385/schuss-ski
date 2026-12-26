@@ -1,0 +1,17 @@
+{
+  "id": "ordino-arcalis",
+  "name": "Ordino Arcalís",
+  "country": "AD",
+  "bbox": [
+    42.59,
+    1.435,
+    42.67,
+    1.545
+  ],
+  "center": [
+    1.49,
+    42.63
+  ],
+  "verified": false,
+  "weatherAltitude": 2200
+}

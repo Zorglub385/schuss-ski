@@ -1,0 +1,17 @@
+{
+  "id": "les-angles",
+  "name": "Les Angles",
+  "country": "FR",
+  "bbox": [
+    42.532,
+    2.005,
+    42.612,
+    2.115
+  ],
+  "center": [
+    2.06,
+    42.572
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

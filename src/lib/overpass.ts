@@ -45,9 +45,9 @@ export function clipToBoundary(data: OsmData, polygon: LngLat[]): OsmData {
   }
 }
 
-export const query = ([s, w, n, e]: number[]) => `[out:json][timeout:90];
+export const query = ([s, w, n, e]: number[], nordic = false) => `[out:json][timeout:90];
 (
-  way["piste:type"="downhill"](${s},${w},${n},${e});
+${nordic ? `  way["piste:type"="nordic"](${s},${w},${n},${e});\n` : ''}  way["piste:type"="downhill"](${s},${w},${n},${e});
   relation["piste:type"="downhill"](${s},${w},${n},${e});
   way["piste:type"="connection"](${s},${w},${n},${e});
   way["aerialway"](${s},${w},${n},${e});
@@ -91,25 +91,47 @@ export const query = ([s, w, n, e]: number[]) => `[out:json][timeout:90];
 (._;>;);
 out body geom;`
 
-export async function scan(bbox: number[]): Promise<OsmData> {
-  let last: unknown
-  for (const url of SERVERS) {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-        body: new URLSearchParams({ data: query(bbox) }),
-        signal: AbortSignal.timeout(60000),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      if (!Array.isArray(json.elements) || !json.elements.length) throw new Error('réponse vide')
-      return { elements: json.elements, fetchedAt: Date.now() }
-    } catch (err) {
-      last = err
+const RETRY_STATUS = [408, 429, 500, 502, 503, 504]
+export const RETRY_DELAYS_MS = [0, 3000, 8000]
+
+export interface ScanOptions {
+  nordic?: boolean
+  onRetry?: (attempt: number, reason: string) => void
+  delays?: number[]
+}
+
+/** Essaie chaque serveur, puis recommence après une pause tant que l'erreur est passagère (504, 429…). */
+export async function scan(bbox: number[], options: ScanOptions = {}): Promise<OsmData> {
+  const body = new URLSearchParams({ data: query(bbox, options.nordic) })
+  const delays = options.delays ?? RETRY_DELAYS_MS
+  let last = 'aucune réponse'
+  for (let round = 0; round < delays.length; round++) {
+    if (round) {
+      options.onRetry?.(round + 1, last)
+      await new Promise((ok) => setTimeout(ok, delays[round]))
     }
+    let retry = false
+    for (const server of SERVERS) {
+      try {
+        const response = await fetch(server, { method: 'POST', body, signal: AbortSignal.timeout(100_000) })
+        if (!response.ok) {
+          last = `HTTP ${response.status}`
+          retry ||= RETRY_STATUS.includes(response.status)
+          continue
+        }
+        const json = await response.json()
+        // Overpass répond parfois 200 avec une erreur d'exécution et des données partielles
+        if (/runtime error|timed out|out of memory/i.test(json.remark ?? '')) { last = 'serveur surchargé'; retry = true; continue }
+        if (!Array.isArray(json.elements)) { last = 'réponse illisible'; retry = true; continue }
+        return { elements: json.elements, fetchedAt: Date.now() }
+      } catch (error) {
+        last = (error as Error).message
+        retry = true
+      }
+    }
+    if (!retry || (typeof navigator !== 'undefined' && navigator.onLine === false)) break
   }
-  throw new Error(`Aucun serveur OpenStreetMap n’a répondu (${(last as Error)?.message ?? 'erreur inconnue'}).`)
+  throw new Error(`OpenStreetMap ne répond pas pour le moment (${last}).`)
 }
 
 const DB_NAME = 'slope-ui'
@@ -221,4 +243,26 @@ export async function readMeta<T>(key: string): Promise<T | undefined> {
       r.onerror = () => { d.close(); ok(undefined) }
     })
   } catch { return undefined }
+}
+
+export interface StoredData { key: string; bytes: number; fetchedAt: number; elements: number }
+
+export async function listCache(): Promise<StoredData[]> {
+  const d = await db()
+  try {
+    const store = d.transaction('osm').objectStore('osm')
+    const [keys, values] = await Promise.all([value(store.getAllKeys()), value(store.getAll() as IDBRequest<OsmData[]>)])
+    return keys.map((key, i) => ({ key: String(key), bytes: new TextEncoder().encode(JSON.stringify(values[i])).byteLength, fetchedAt: values[i]?.fetchedAt ?? 0, elements: values[i]?.elements?.length ?? 0 }))
+  } finally { d.close() }
+}
+
+/** Supprime toutes les données enregistrées d'une station. */
+export async function deleteStationData(stationId: string) {
+  const d = await db()
+  try {
+    const tx = d.transaction(['osm', 'meta'], 'readwrite')
+    for (const key of [stationId, `${stationId}:v2`, `${stationId}:offline-v3`]) tx.objectStore('osm').delete(key)
+    tx.objectStore('meta').delete(`offline:${stationId}`)
+    await done(tx)
+  } finally { d.close() }
 }

@@ -1,21 +1,40 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, Box, ChevronDown, Compass, Download, Layers, List, Map as MapIcon, Maximize, Search, X, LocateFixed, Route as RouteIcon, CloudSnow, ExternalLink } from 'lucide-react'
+import { BarChart3, Box, ChevronDown, Compass, Download, Layers, Menu, Share2, List, Map as MapIcon, Maximize, Search, X, LocateFixed, Route as RouteIcon, CloudSnow, ExternalLink } from 'lucide-react'
 import { MapView, liftColor, AGE_STEPS, DEBIT_STEPS, type Base, type LiftMode, type MapApi, type PisteMode } from './components/MapView'
 import { Audit } from './components/Audit'
 import { LiftDetail, PisteDetail } from './components/Detail'
 import { Balise, Segmented, Sheet, fmt } from './components/ui'
+import { StationPicker } from './components/StationPicker'
+import { Planner, type End } from './components/Planner'
+import { DataManager, SettingsPanel } from './components/Manage'
+import { DeviceNotice, isPhone } from './components/DeviceNotice'
+import { findItem, pinPoi, placeOf, type Place } from './lib/places'
+import { buildLink, parseLink, shareLink } from './lib/share'
+import { loadSettings, saveSettings, type Settings } from './lib/settings'
 import { analyze, normalize, DIFF_COLOR, SLOPE_STEPS } from './lib/analyze'
 import { readCache, scan, writeCache, saveMeta, readMeta, type OsmData } from './lib/overpass'
 import { STATIONS } from './lib/stations'
 import { essentialData } from './lib/offline'
-import { buildSkiGraph, skiRoute, type Level, type SkiRoute } from './lib/skiroute'
+import { buildSkiGraph, meters, pisteEntries, skiRoute, type SkiRoute } from './lib/skiroute'
 import type { Domain, LngLat } from './lib/types'
 import { fetchLiveWeather, weatherLabel, type LiveWeather } from './lib/live'
 import { locateUser, localPedestrianRoute, nearestLiftTerminal, pedestrianRoute, type RouteResult } from './lib/navigation'
 import { isInsidePolygon, routeWithinArea } from './lib/geo'
 import { expandBounds } from './lib/boundary'
 
-type View = 'carte' | 'liste' | 'audit'
+type View = 'carte' | 'liste' | 'audit' | 'route' | 'plus'
+const SHARED = parseLink(location.search)
+const nearestStation = (p: LngLat) => STATIONS.reduce((best, s) => (meters(p, s.center!) < meters(p, best.center!) ? s : best))
+const useWide = () => {
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 1024px)').matches)
+  useEffect(() => {
+    const media = matchMedia('(min-width: 1024px)')
+    const update = () => setWide(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  return wide
+}
 type OfflineManifest = { version: number; stationId: string; stationName: string; createdAt: number; dataFetchedAt: number; elementCount: number; dataBytes: number; sha256: string; shellResourceCount: number; shellUrls: string[]; shellSha256: string; persistentStorage: boolean }
 
 async function inspectCache(cache: Cache) {
@@ -49,18 +68,30 @@ async function readVerifiedOfflineData(stationId: string): Promise<OsmData | und
   } catch { return undefined }
 }
 export default function App() {
-  const [stationId, setStationId] = useState(STATIONS[0].id)
+  const [settings, setSettings] = useState<Settings>(loadSettings)
+  useEffect(() => saveSettings(settings), [settings])
+  const patch = (p: Partial<Settings>) => setSettings((s) => ({ ...s, ...p }))
+  const shared = useRef(SHARED)
+  const sharedPoint = SHARED.pin?.point ?? SHARED.to?.point ?? SHARED.from?.point
+  const [stationId, setStationId] = useState(() => {
+    if (SHARED.station) return SHARED.station
+    if (sharedPoint) return nearestStation(sharedPoint).id
+    try { return settings.station ?? localStorage.getItem('slope-ui:station') ?? 'ax' } catch { return 'ax' }
+  })
   const station = STATIONS.find((s) => s.id === stationId) ?? STATIONS[0]
+  useEffect(() => patch({ station: station.id }), [station.id])
+  const wide = useWide()
   const [domain, setDomain] = useState<Domain | null>(null)
   const [status, setStatus] = useState<{ busy?: string; error?: string }>({ busy: 'Chargement des pistes' })
   const [view, setView] = useState<View>('carte')
   const [selId, setSelId] = useState<string | null>(null)
   const [size, setSize] = useState<'peek' | 'full'>('peek')
-  const [base, setBase] = useState<Base>('hiver')
+  const [base, setBase] = [settings.base as Base, (v: Base) => patch({ base: v })]
   const [pisteMode, setPisteMode] = useState<PisteMode>('officiel')
   const [liftMode, setLiftMode] = useState<LiftMode>('type')
   const [noSnow, setNoSnow] = useState(false)
-  const [is3d, set3d] = useState(true)
+  const is3d = settings.relief
+  const set3d = (relief: boolean) => patch({ relief })
   const [panel, setPanel] = useState<'layers' | 'stations' | null>(null)
   const [q, setQ] = useState('')
   const [flying, setFlying] = useState(false)
@@ -80,8 +111,14 @@ export default function App() {
   const [routeInfo, setRouteInfo] = useState<RouteResult | null>(null)
   const [skiInfo, setSkiInfo] = useState<SkiRoute | null>(null)
   const [travel, setTravel] = useState<'ski' | 'pied'>('ski')
-  const [level, setLevel] = useState<Level>('rouge')
-  const [departure, setDeparture] = useState<{ name: string; point: LngLat } | null>(null)
+  const level = settings.level
+  const [from, setFrom] = useState<Place | null>(null)
+  const [to, setTo] = useState<Place | null>(null)
+  const [picking, setPicking] = useState<End | null>(null)
+  const [pin, setPin] = useState<{ point: LngLat; name?: string } | null>(null)
+  const [toast, setToast] = useState('')
+  const [away, setAway] = useState<number | null>(null)
+  const [deviceNotice, setDeviceNotice] = useState(() => !settings.deviceNoticeSeen && !isPhone())
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
     const update = () => setOnline(navigator.onLine)
@@ -131,7 +168,10 @@ export default function App() {
       }
       setStatus({ busy: cached ? 'Actualisation des données cartographiques' : 'Scan des pistes, remontées et services' })
       // la collecte couvre la marge maximale, pour disposer des chemins jusqu'au bord de la limite
-      const freshData = await scan(expandBounds(station.bbox!, station.boundary?.maxMarginMeters ?? 0))
+      const freshData = await scan(expandBounds(station.bbox!, station.boundary?.maxMarginMeters ?? 0), {
+        nordic: station.nordic,
+        onRetry: (attempt, reason) => { if (token === loadToken.current) setStatus({ busy: `OpenStreetMap est surchargé (${reason}), nouvel essai ${attempt}/3` }) },
+      })
       if (token !== loadToken.current) return
       const freshDomain = await analyze(freshData, station)
       if (token !== loadToken.current) return
@@ -170,9 +210,11 @@ export default function App() {
     setSelId(null)
     setRouteInfo(null)
     setSkiInfo(null)
-    setDeparture(null)
-    setUserLocation(null)
-    map.current?.setLocation(null)
+    setFrom(null)
+    setTo(null)
+    setPin(null)
+    setPicking(null)
+    setAway(null)
     map.current?.setRoute(null)
     setOffline('')
     setPanel(null)
@@ -335,115 +377,148 @@ export default function App() {
     setOffline('Préparation annulée. Les données déjà enregistrées sont conservées.')
   }
 
-  async function locate() {
-    routeToken.current++
-    setNavMessage('Recherche de votre position…')
+  const area = domain?.boundary?.polygon
+  async function locate(): Promise<LngLat | null> {
+    setToast('Recherche de votre position…')
     try {
       const p = await locateUser()
       setUserLocation(p)
-      setDeparture(null)
-      clearRoute()
-      map.current?.setRoute(null)
-      setNavMessage(domain?.boundary && !isInsidePolygon(p, domain.boundary.polygon) ? 'Position GPS détectée, hors de la limite de la station : itinéraires indisponibles.' : 'Position GPS détectée.')
       map.current?.setLocation(p)
-      map.current?.focus({ id: 'position', name: 'Ma position', category: 'other', categoryLabel: 'Position', coords: p, tags: {}, osm: 0 })
-    } catch (e) { setNavMessage((e as Error).message) }
+      const outside = !!area && !isInsidePolygon(p, area)
+      // hors station : on ne déplace pas la carte, qui resterait collée à son bord
+      setAway(outside ? meters(p, station.center!) / 1000 : null)
+      setToast(outside ? '' : 'Position GPS détectée.')
+      if (!outside) map.current?.focus({ ...pinPoi(p, 'Ma position'), id: 'position' })
+      return p
+    } catch (e) { setToast((e as Error).message); return null }
   }
 
   function clearRoute() {
+    routeToken.current++
     setRouteInfo(null)
     setSkiInfo(null)
+    setNavMessage('')
     map.current?.setRoute(null)
   }
 
-  const origin = departure?.point ?? userLocation
   const graph = useMemo(() => (domain && raw.current ? buildSkiGraph(domain, raw.current) : null), [domain])
 
-  function departHere() {
-    if (!selected) return
-    const point = 'category' in selected ? selected.coords : selected.kind === 'lift' ? selected.coords[selected.coords.length - 1] : selected.segments[0]?.[0]
-    if (!point) return
-    routeToken.current++
+  async function computeRoute(start: Place, end: Place) {
     clearRoute()
-    setDeparture({ name: 'kind' in selected && selected.kind === 'lift' ? `sommet de ${selected.name}` : selected.name, point })
-    setNavMessage('Départ choisi. Sélectionnez maintenant votre destination.')
-  }
-
-  function skiToSelected() {
-    const area = domain?.boundary?.polygon
-    if (!origin || !selected || !graph || !area) return setNavMessage('Itinéraire indisponible : données ou limite de station manquantes.')
-    routeToken.current++
-    clearRoute()
-    const targets = 'category' in selected ? [selected.coords] : selected.kind === 'lift' ? [selected.coords[0]] : selected.segments.map((s) => s[0])
-    if (!isInsidePolygon(origin, area)) return setNavMessage('Itinéraire refusé : le départ est hors de la limite de la station.')
-    const r = skiRoute(graph, origin, targets, level)
-    if (!r) return setNavMessage(`Aucun itinéraire trouvé jusqu’au niveau ${level}. Essayez un niveau supérieur ou un autre départ.`)
-    if (r.coordinates.length > 1 && !routeWithinArea(r.coordinates, area)) return setNavMessage('Itinéraire refusé : le tracé sort de la limite de la station.')
-    setSkiInfo(r)
-    setSize('full')
-    map.current?.setRoute(r.steps.map((s) => ({ coords: s.coords, walk: s.mode === 'walk' })))
-    setNavMessage('')
-  }
-
-  async function routeToSelected() {
-    const userLocation = origin
-    if (!userLocation || !selected) return
-    const token = ++routeToken.current
-    clearRoute()
-    if ('kind' in selected && selected.kind === 'piste') { setNavMessage('À pied, choisissez une remontée ou un service. Pour rejoindre une piste, passez en mode ski.'); return }
-    const destination: LngLat | null = 'category' in selected
-      ? selected.coords
-      : nearestLiftTerminal(selected.coords, userLocation)
-    if (!destination) return setNavMessage('Gare de remontée ou point de destination indisponible.')
-    const area = domain?.boundary?.polygon
-    if (!area) {
-      setNavMessage('Navigation désactivée : la limite de la station n’a pas pu être calculée (pistes ou remontées manquantes).')
+    const token = routeToken.current
+    const origin = start.me ? userLocation : start.point
+    const destination = end.me ? userLocation : end.point
+    if (!origin || !destination) return setNavMessage('Position inconnue : touchez « Ma position » à nouveau.')
+    if (!area) return setNavMessage('Itinéraire indisponible : la limite de la station n’a pas pu être calculée.')
+    if (start.me && userLocation && !isInsidePolygon(userLocation, area)) return setNavMessage('Vous êtes en dehors de la station. Choisissez un autre départ (piste, remontée ou point sur la carte).')
+    if (!isInsidePolygon(origin, area)) return setNavMessage('Le départ est en dehors de la station.')
+    if (!isInsidePolygon(destination, area)) return setNavMessage('L’arrivée est en dehors de la station.')
+    const item = end.id ? findItem(domain, end.id) : undefined
+    if (travel === 'ski') {
+      if (!graph) return setNavMessage('Itinéraire indisponible : données de la station manquantes.')
+      const targets = item && 'kind' in item && item.kind === 'piste' ? pisteEntries(item) : [destination]
+      const r = skiRoute(graph, origin, targets, level)
+      if (!r) return setNavMessage(`Aucun itinéraire trouvé jusqu’au niveau ${level}. Essayez un niveau supérieur, « À pied » ou un autre départ.`)
+      if (r.coordinates.length > 1 && !routeWithinArea(r.coordinates, area)) return setNavMessage('Itinéraire refusé : le tracé sort de la limite de la station.')
+      setSkiInfo(r)
+      map.current?.setRoute(r.steps.map((s) => ({ coords: s.coords, walk: s.mode === 'walk' })))
       return
     }
-    if (!isInsidePolygon(userLocation, area) || !isInsidePolygon(destination, area)) {
-      setNavMessage('Itinéraire refusé : votre position ou la destination se trouve hors de la limite de la station.')
-      return
-    }
+    const target = item && 'kind' in item && item.kind === 'lift' ? nearestLiftTerminal(item.coords, origin) ?? destination : destination
     setNavMessage('Calcul de l’itinéraire piéton…')
     try {
       let r: RouteResult | null = null
       if (navigator.onLine) {
-        try { r = await pedestrianRoute(userLocation, destination) } catch {
-          r = raw.current ? localPedestrianRoute(raw.current, userLocation, destination) : null
-        }
-      } else {
-        r = raw.current ? localPedestrianRoute(raw.current, userLocation, destination) : null
-      }
-      if (!r) throw new Error('Aucun chemin piéton exploitable trouvé. Vérifiez le réseau ou choisissez un autre point.')
-      if (!routeWithinArea(r.coordinates, area)) throw new Error('Itinéraire refusé : le tracé calculé sort de la limite de la station.')
+        try { r = await pedestrianRoute(origin, target) } catch { r = raw.current ? localPedestrianRoute(raw.current, origin, target) : null }
+      } else r = raw.current ? localPedestrianRoute(raw.current, origin, target) : null
       if (token !== routeToken.current) return
+      if (!r) throw new Error('Aucun chemin piéton trouvé entre ces deux points.')
+      if (!routeWithinArea(r.coordinates, area)) throw new Error('Itinéraire refusé : le tracé calculé sort de la limite de la station.')
       setRouteInfo(r)
+      setNavMessage('')
       map.current?.setRoute([{ coords: r.coordinates, walk: true }])
-      setNavMessage(`${r.source === 'local-osm' ? 'Itinéraire hors ligne' : 'Itinéraire'} : ${r.distanceKm.toFixed(1)} km · ${Math.round(r.durationMin)} min à pied.`)
     } catch (e) { if (token === routeToken.current) setNavMessage((e as Error).message) }
   }
-  const selected = useMemo(() => domain?.pistes.find((p) => p.id === selId) ?? domain?.lifts.find((l) => l.id === selId) ?? domain?.pois?.find((p) => p.id === selId) ?? null, [domain, selId])
+
+  useEffect(() => {
+    if (from && to && domain) void computeRoute(from, to)
+    else clearRoute()
+  }, [from, to, travel, level, graph])
+
+  // lien partagé : appliqué une fois la station chargée
+  useEffect(() => {
+    const link = shared.current
+    if (!domain || (!link.pin && !link.to && !link.from)) return
+    shared.current = {}
+    history.replaceState(null, '', location.pathname)
+    if (link.from) setFrom(link.from)
+    if (link.to) setTo(link.to)
+    if (link.from || link.to) { setView('route'); setSize('peek') }
+    else if (link.pin) { setPin(link.pin); setSelId('pin') }
+  }, [domain])
+
+  useEffect(() => {
+    if (!toast) return
+    const id = window.setTimeout(() => setToast(''), 5000)
+    return () => window.clearTimeout(id)
+  }, [toast])
+
+  const share = async (link: Parameters<typeof buildLink>[1], title: string) => setToast(await shareLink(buildLink(location.href, { station: station.id, ...link }), title))
+  const selected = useMemo(() => (selId === 'pin' && pin ? pinPoi(pin.point, pin.name) : selId ? findItem(domain, selId) ?? null : null), [domain, selId, pin])
+
+  const openRoute = () => { setSelId(null); setView('route'); setSize('peek'); setPanel(null) }
+  async function placeMe(end: End) {
+    const p = userLocation ?? await locate()
+    if (p) (end === 'from' ? setFrom : setTo)({ name: 'Ma position', point: p, me: true })
+  }
+  function goThere() {
+    if (!selected) return
+    const place = placeOf(selected)
+    if (!place) return
+    setTo(place)
+    if (!from && userLocation && area && isInsidePolygon(userLocation, area)) setFrom({ name: 'Ma position', point: userLocation, me: true })
+    openRoute()
+  }
+  function departHere() {
+    if (!selected) return
+    const place = placeOf(selected, true)
+    if (!place) return
+    setFrom(place)
+    openRoute()
+  }
+  function mapTap(id: string | null, point: LngLat) {
+    if (picking) {
+      const item = id ? findItem(domain, id) : undefined
+      const place = item && 'category' in item ? placeOf(item) : { name: 'Point sur la carte', point }
+      if (place) (picking === 'from' ? setFrom : setTo)(place)
+      setPicking(null)
+      return openRoute()
+    }
+    if (id) return select(id)
+    if (selId) return select(null)
+    // toucher n'importe où pose un repère, comme dans un GPS
+    setPin({ point })
+    select('pin')
+  }
 
   const select = (id: string | null) => {
-    routeToken.current++
     setSelId(id)
-    setNavMessage('')
-    clearRoute()
     setPanel(null)
     setQ('')
     if (id) {
-      setView('carte')
+      setView((v) => (v === 'liste' ? 'liste' : 'carte'))
       setSize('peek')
     }
   }
   // cadrage après l'ouverture de la feuille
   useEffect(() => {
-    if (selected) map.current?.focus(selected)
+    if (selected && (selected.id !== 'pin' || pin?.name)) map.current?.focus(selected)
   }, [selected])
 
+  const sheetView = wide && view === 'carte' ? 'liste' : view
   const padding = () => {
-    const wide = innerWidth >= 1024
-    return wide ? { top: 90, bottom: 40, left: 40, right: innerWidth * 0.4 + 30 } : { top: 80, left: 30, right: 56, bottom: selId ? innerHeight * 0.44 : 90 }
+    if (wide) return { top: 60, bottom: 40, left: 40, right: 70 }
+    return { top: 90, left: 30, right: 60, bottom: selId || view !== 'carte' ? innerHeight * 0.48 : 90 }
   }
 
   const list = useMemo(() => {
@@ -481,58 +556,42 @@ export default function App() {
 
   return (
     <main className="relative h-dvh w-screen overflow-hidden">
-      <MapView ref={map} station={station} domain={domain} selected={selected} base={base} pisteMode={pisteMode} liftMode={liftMode} noSnow={noSnow} is3d={is3d} padding={padding} onSelect={select} />
+      <div className="absolute inset-0 lg:left-[26rem]">
+        <MapView ref={map} station={station} domain={domain} selected={selected} base={base} pisteMode={pisteMode} liftMode={liftMode} noSnow={noSnow} is3d={is3d} padding={padding} onSelect={mapTap}
+          markers={[...(from ? [{ point: from.point, color: '#10B981' }] : []), ...(to ? [{ point: to.point, color: '#F43F5E' }] : []), ...(selId === 'pin' && pin ? [{ point: pin.point, color: '#38BDF8' }] : [])]} />
+      </div>
+      <div className="absolute inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-ardoise" />
+      <div className="absolute inset-y-0 left-0 hidden w-[26rem] border-r border-white/15 bg-ardoise lg:block" />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:w-[60%]">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:w-[26rem]">
         <button onClick={() => setPanel(panel === 'stations' ? null : 'stations')} aria-expanded={panel === 'stations'} className="verre pointer-events-auto flex h-12 shrink-0 items-center gap-1.5 rounded-full px-4">
           <img src="./slope-ui.svg" alt="Slope UI" className="-ml-2 size-8" />
           <span className="chiffre text-lg">{station.name}</span>
           <ChevronDown size={18} />
         </button>
-        <button onClick={() => { select(null); setView('liste'); setSize('full') }} className="verre pointer-events-auto flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full px-4 text-slate-300">
+        <button onClick={() => { select(null); setView('liste'); setSize('full'); setPanel(null) }} className="verre pointer-events-auto flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full px-4 text-slate-300">
           <Search size={18} />
           <span className="truncate">Chercher</span>
         </button>
       </header>
 
       {panel === 'stations' && (
-        <div className="verre absolute inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-30 max-h-[70dvh] overflow-y-auto rounded-2xl p-3 lg:w-96">
-          <p className="mb-2 text-sm text-slate-400">Sorties du Ski Club d’Escalquens</p>
-          {STATIONS.map((s) => (
-            <button key={s.id} onClick={() => { setStationId(s.id); setPanel(null) }} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-white/8 text-left">
-              <span className="chiffre text-lg">{s.name}</span>
-              <span className="text-right text-sm">{s.id === station.id ? 'Station active' : s.outing}</span>
-            </button>
-          ))}
-          <button onClick={() => { setPanel(null); void load() }} className="mt-3 min-h-12 w-full rounded-xl bg-glace font-semibold text-ardoise">Scanner en direct via OSM</button>
-          <button onClick={() => void prepareOffline()} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white/10 font-semibold"><Download size={18} /> Enregistrer domaine et données essentielles</button>
-          {offline && <p role="status" className="mt-2 text-sm text-slate-300">{offline}</p>}
-          {offlineRunning && <button onClick={cancelOffline} className="mt-2 min-h-10 w-full rounded-xl border border-white/15 text-sm text-slate-200">Annuler la préparation</button>}
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">Le paquet comprend les données du domaine et l’application. Les fonds cartographiques sont conservés au fil de leur consultation ; aucun téléchargement massif de tuiles tierces n’est lancé.</p>
-          <button onClick={() => file.current?.click()} className="mt-2 min-h-11 w-full text-sm text-glace">Importer un export Overpass (JSON)</button>
-          {domain?.boundary && <p className="mt-2 text-center text-xs text-slate-500">Limite automatique : {(domain.boundary.marginMeters / 1000).toLocaleString('fr-FR')} km autour d’une emprise de {(domain.boundary.extentMeters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km. Elle borne la carte et les itinéraires, sans rendre le terrain praticable.</p>}
-          {domain && <p className="text-center text-xs text-slate-500">OSM actualisé le {new Date(domain.fetchedAt).toLocaleString('fr-FR')} · {domain.pistes.length} pistes · {domain.lifts.length} remontées · {domain.pois?.length ?? 0} services</p>}
-          {!station.verified && <p className="mt-2 text-xs text-amber-200">Zone de cette station pas encore contrôlée avec les données réelles.</p>}
-          {([['bulletin', 'Ouvertures du jour'], ['webcams', 'Webcams'], ['observations', 'Observations des skieurs']] as const).map(([key, label]) => station.links?.[key] && (
-            <a key={key} className="flex min-h-10 items-center justify-center gap-2 text-sm text-glace" href={station.links[key]} target="_blank" rel="noreferrer">{label} <ExternalLink size={14} /></a>
-          ))}
-          <div className="mt-2 rounded-xl border border-corail/60 bg-corail/10 p-3 text-sm">
-            <a href="tel:112" className="block min-h-8 font-semibold">Secours : appeler le 112</a>
-            <p className="text-slate-300">{userLocation ? `Votre position : ${userLocation[1].toFixed(5)}, ${userLocation[0].toFixed(5)}` : 'Touchez « Me localiser » pour afficher vos coordonnées.'}</p>
-          </div>
-        </div>
+        <StationPicker stations={STATIONS} current={station.id} favorites={settings.favorites} position={userLocation}
+          onPick={(id) => { setStationId(id); setView('carte'); setPanel(null) }}
+          onFavorite={(id) => patch({ favorites: settings.favorites.includes(id) ? settings.favorites.filter((f) => f !== id) : [...settings.favorites, id] })}
+          onLocate={() => void locate()} onClose={() => setPanel(null)} />
       )}
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])} />
 
-      {liveWeather && (
-        <div className="verre absolute left-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-10 max-w-[68%] rounded-2xl px-3 py-2 text-xs">
+      {liveWeather && settings.weather && (!selected || wide) && (view === 'carte' || wide) && (
+        <div className="verre absolute left-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-10 max-w-[68%] lg:left-[26.75rem] lg:top-3 lg:max-w-xs rounded-2xl px-3 py-2 text-xs">
           <div className="flex items-center gap-2"><CloudSnow size={16} /><strong>{Math.round(liveWeather.temperature)} °C · {weatherLabel(liveWeather.code)}</strong></div>
           <p className="mt-1 text-slate-300">Ressenti {Math.round(liveWeather.feelsLike)} °C · Vent {Math.round(liveWeather.wind)} km/h · Rafales {Math.round(liveWeather.gusts)}</p><p className="mt-1 text-slate-300">Neige {liveWeather.snowfall.toFixed(1)} cm · Précipitations {liveWeather.precipitation.toFixed(1)} mm</p>
           <p className="mt-1 text-slate-500">Météo estimée à {Math.round(station.weatherAltitude ?? 1800)} m · Open-Meteo · {Date.now() - liveWeather.fetchedAt > 30 * 60 * 1000 ? 'dernière donnée connue ' : 'reçue à '}{new Date(liveWeather.fetchedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
         </div>
       )}
 
-      <nav aria-label="Réglages de la carte" className="absolute right-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-10 flex flex-col gap-2 lg:right-[calc(40%+0.75rem)]">
+      <nav aria-label="Réglages de la carte" className="absolute right-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-10 flex flex-col gap-2 lg:top-3">
         <button onClick={() => void locate()} aria-label="Me localiser" title="Me localiser" className="grid size-11 place-items-center rounded-full verre"><LocateFixed size={20} /></button>
         {([
           [Layers, 'Couches', () => setPanel(panel === 'layers' ? null : 'layers'), panel === 'layers'],
@@ -547,7 +606,7 @@ export default function App() {
       </nav>
 
       {panel === 'layers' && (
-        <div className="verre absolute right-16 top-[calc(env(safe-area-inset-top)+4.5rem)] z-20 w-72 space-y-3 rounded-2xl p-3 lg:right-[calc(40%+4rem)]">
+        <div className="verre absolute right-16 top-[calc(env(safe-area-inset-top)+4.5rem)] z-20 max-h-[60dvh] w-72 space-y-3 overflow-y-auto rounded-2xl p-3 lg:top-3">
           <p className="text-sm text-slate-400">Fond</p>
           <Segmented<Base> label="Fond de carte" value={base} onChange={setBase} options={[['hiver', 'Hiver'], ['satellite', 'Photo (été)'], ['plan', 'Plan IGN']]} />
           <p className="text-sm text-slate-400">Couleur des pistes</p>
@@ -560,7 +619,7 @@ export default function App() {
         </div>
       )}
 
-      {legend.length > 0 && view === 'carte' && !selected && (
+      {legend.length > 0 && (view === 'carte' || wide) && (wide || !selected) && (
         <ul className="verre absolute bottom-20 right-3 z-10 space-y-1 rounded-xl p-2.5 text-xs">
           {legend.map((s) => (
             <li key={s.label} className="flex items-center gap-2">
@@ -571,22 +630,47 @@ export default function App() {
         </ul>
       )}
 
-      {(syncMessage || navMessage) && <div role="status" className="verre absolute bottom-24 left-3 z-20 max-w-[85%] rounded-xl px-3 py-2 text-xs text-slate-200">{navMessage || syncMessage}</div>}
+      {(toast || syncMessage) && <div role="status" className="verre absolute left-1/2 top-[calc(env(safe-area-inset-top)+4.5rem)] z-30 flex w-[min(92%,24rem)] -translate-x-1/2 items-center gap-2 rounded-xl py-1 pl-3 text-sm lg:left-[calc(50%+13rem)]">
+        <span className="min-w-0 flex-1 break-words py-1">{toast || syncMessage}</span>
+        {toast === 'Position GPS détectée.' && userLocation && <button onClick={() => void share({ pin: { point: userLocation, name: 'Je suis ici' } }, 'Ma position')} className="min-h-10 shrink-0 font-semibold text-glace">Partager</button>}
+        <button onClick={() => { setToast(''); setSyncMessage('') }} aria-label="Fermer le message" className="grid size-10 shrink-0 place-items-center"><X size={16} /></button>
+      </div>}
+      {away !== null && userLocation && (() => {
+        const near = nearestStation(userLocation)
+        return (
+          <div role="alertdialog" aria-label="Hors de la station" className="verre absolute inset-x-4 top-1/4 z-30 rounded-2xl p-4 lg:left-[28rem] lg:right-auto lg:w-96">
+            <p className="font-semibold">Vous êtes en dehors de {station.name}</p>
+            <p className="mt-1 text-sm text-slate-300">Vous êtes à environ {away < 10 ? away.toFixed(1) : Math.round(away)} km. Vous pouvez préparer un itinéraire en choisissant le départ sur la carte.</p>
+            {near.id !== station.id && meters(userLocation, near.center!) < 15000 && <button onClick={() => setStationId(near.id)} className="mt-3 min-h-11 w-full rounded-xl bg-glace font-semibold text-ardoise">Aller à {near.name}</button>}
+            <div className="mt-2 flex gap-2">
+              <button onClick={() => void share({ pin: { point: userLocation, name: 'Je suis ici' } }, 'Ma position')} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Partager ma position</button>
+              <button onClick={() => setAway(null)} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Compris</button>
+            </div>
+          </div>
+        )
+      })()}
+      {picking && (
+        <div className="verre absolute left-1/2 top-[calc(env(safe-area-inset-top)+4.5rem)] z-30 flex w-[min(92%,24rem)] -translate-x-1/2 items-center justify-between gap-3 rounded-full py-1 pl-4 pr-1 text-sm lg:left-[calc(50%+13rem)]">
+          <span>Touchez la carte : {picking === 'from' ? 'départ' : 'arrivée'}</span>
+          <button onClick={() => { setPicking(null); openRoute() }} className="min-h-10 rounded-full bg-white/10 px-4 font-semibold">Annuler</button>
+        </div>
+      )}
       {status.busy && (
         <p role="status" className="verre absolute left-1/2 top-1/3 z-30 flex w-max max-w-[85%] -translate-x-1/2 items-center gap-3 rounded-full px-5 py-3">
           <span className="size-4 animate-spin rounded-full border-2 border-glace border-t-transparent" /> {status.busy}
         </p>
       )}
       {status.error && (
-        <div role="alert" className="verre absolute inset-x-6 top-1/4 z-30 rounded-2xl p-4 lg:w-96">
-          <p className="font-semibold text-corail">Les données n’ont pas pu être chargées</p>
+        <div role="alert" className="verre absolute inset-x-6 top-1/4 z-30 rounded-2xl p-4 lg:left-[28rem] lg:right-auto lg:w-96">
+          <button onClick={() => setStatus({})} aria-label="Fermer" className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-white/10"><X size={18} /></button>
+          <p className="pr-12 font-semibold text-corail">Les données n’ont pas pu être chargées</p>
           <p className="mt-1 text-sm text-slate-300">{status.error} Vérifiez la connexion, puis réessayez.</p>
           <button onClick={() => void load()} className="mt-3 min-h-12 w-full rounded-xl bg-glace font-semibold text-ardoise">Réessayer</button>
           <button onClick={() => file.current?.click()} className="mt-1 min-h-11 w-full text-sm text-glace">Importer un fichier</button>
         </div>
       )}
 
-      {selected ? (
+      {picking && !wide ? null : selected ? (
         <Sheet
           key={selected.id}
           size={size}
@@ -603,24 +687,12 @@ export default function App() {
             </div>
           }
         >
-          <div className="mb-3 space-y-2">
-            <Segmented<'ski' | 'pied'> label="Mode" value={travel} onChange={(v) => { setTravel(v); clearRoute() }} options={[['ski', 'À ski'], ['pied', 'À pied']]} />
-            {travel === 'ski' && <Segmented<Level> label="Difficulté maximale" value={level} onChange={(v) => { setLevel(v); clearRoute() }} options={[['verte', 'Verte'], ['bleue', 'Bleue'], ['rouge', 'Rouge'], ['noire', 'Noire']]} />}
-            <div className="flex gap-2">
-              <button onClick={departHere} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Partir d’ici</button>
-              <button disabled={!origin} onClick={() => (travel === 'ski' ? skiToSelected() : void routeToSelected())} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-glace text-sm font-semibold text-ardoise disabled:opacity-40"><RouteIcon size={17} /> Y aller</button>
-            </div>
-            <p className="text-xs text-slate-400">{departure ? `Départ : ${departure.name}` : userLocation ? 'Départ : ma position' : 'Localisez-vous ou choisissez « Partir d’ici » sur un autre lieu.'}</p>
+          <div className="mb-3 flex gap-2">
+            <button onClick={goThere} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-glace text-sm font-semibold text-ardoise"><RouteIcon size={17} /> Y aller</button>
+            <button onClick={departHere} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Partir d’ici</button>
+            <button onClick={() => { const place = placeOf(selected); if (place) void share({ pin: { point: place.point, name: selected.name } }, selected.name) }} aria-label="Partager" className="grid size-11 place-items-center rounded-xl bg-white/10"><Share2 size={18} /></button>
           </div>
-          {skiInfo && (
-            <div className="mb-3 rounded-xl bg-white/10 p-3 text-sm">
-              <strong>Environ {Math.max(1, Math.round(skiInfo.durationMin))} min · {skiInfo.distanceKm.toFixed(1)} km</strong>
-              <ol className="mt-2 list-decimal space-y-1.5 pl-5">{skiInfo.steps.map((s, i) => <li key={i} className={s.mode === 'walk' ? 'text-amber-200' : ''}>{s.instruction}</li>)}</ol>
-              {skiInfo.warnings.map((w) => <p key={w} className="mt-2 text-xs text-slate-400">{w}</p>)}
-            </div>
-          )}
-          {routeInfo && <div className="mb-3 rounded-xl bg-white/10 p-3 text-sm"><strong>{routeInfo.distanceKm.toFixed(1)} km · {Math.round(routeInfo.durationMin)} min à pied</strong><ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-300">{routeInfo.instructions.slice(0, 8).map((instruction, i) => <li key={i}>{instruction}</li>)}</ol><p className="mt-2 text-xs text-slate-500">{routeInfo.source === 'local-osm' ? 'Calculé localement à partir des chemins OSM enregistrés.' : 'Calculé par le moteur Valhalla à partir du réseau OpenStreetMap.'} Itinéraire piéton indicatif.</p></div>}
-          {'category' in selected ? (
+          {selected.id === 'pin' ? null : 'category' in selected ? (
             <div className="space-y-3 text-sm">
               <p className="text-slate-300">{selected.categoryLabel}</p>
               {selected.tags.description && <p>{selected.tags.description}</p>}
@@ -642,38 +714,73 @@ export default function App() {
           )}
         </Sheet>
       ) : (
-        view !== 'carte' && domain && (
+        sheetView !== 'carte' && (
           <Sheet
-            key={view}
+            key={sheetView}
             size={size}
             onSize={setSize}
             onClose={() => setView('carte')}
-            header={<h2 className="chiffre text-2xl">{view === 'liste' ? 'Pistes et remontées' : `L’audit d’${station.name}`}</h2>}
+            header={<div className="flex items-center justify-between"><h2 className="chiffre text-2xl">{{ liste: 'Pistes et remontées', audit: `L’audit : ${station.name}`, route: 'Itinéraire', plus: station.name }[sheetView]}</h2><button onClick={() => setView('carte')} aria-label="Fermer" className="grid size-10 place-items-center rounded-full bg-white/10 lg:hidden"><X size={18} /></button></div>}
           >
-            {view === 'liste' ? (
+            {sheetView === 'liste' ? (
               <>
                 <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSize('full')} placeholder="Nom d’une piste ou remontée" aria-label="Rechercher" className="mb-2 h-12 w-full rounded-xl bg-white/10 px-4 text-base outline-glace" />
                 <ul>{list.map((it) => <Row key={it.id} it={it} />)}</ul>
-                {!list.length && <p className="py-4 text-slate-400">Aucun nom ne correspond.</p>}
-                <p className="pt-3 text-xs text-slate-500">
-                  Les tronçons sans nom ({domain.pistes.filter((p) => !p.named).length}) restent cliquables sur la carte. <span style={{ color: DIFF_COLOR.inconnue }}>Gris : couleur non renseignée.</span>
-                </p>
+                {!list.length && <p className="py-4 text-slate-400">{domain ? 'Aucun nom ne correspond.' : 'Chargement…'}</p>}
+                {domain && <p className="pt-3 text-xs text-slate-500">Les tronçons sans nom ({domain.pistes.filter((p) => !p.named).length}) restent cliquables sur la carte. <span style={{ color: DIFF_COLOR.inconnue }}>Gris : couleur non renseignée.</span></p>}
               </>
+            ) : sheetView === 'route' ? (
+              <Planner domain={domain} from={from} to={to} travel={travel} level={level} ski={skiInfo} foot={routeInfo} message={navMessage}
+                onPlace={(end, place) => (end === 'from' ? setFrom : setTo)(place)}
+                onMe={(end) => void placeMe(end)}
+                onPickOnMap={(end) => { setPicking(end); if (!wide) setSize('peek') }}
+                onSwap={() => { setFrom(to); setTo(from) }}
+                onTravel={setTravel}
+                onLevel={(v) => patch({ level: v })}
+                onShare={() => from && to && void share({ from, to }, `Itinéraire vers ${to.name}`)} />
+            ) : sheetView === 'audit' ? (
+              domain && <Audit domain={domain} station={station} noSnow={noSnow} setNoSnow={setNoSnow} onSelect={select} />
             ) : (
-              <Audit domain={domain} station={station} noSnow={noSnow} setNoSnow={setNoSnow} onSelect={select} />
+              <div className="space-y-5">
+                <section className="space-y-2">
+                  <button onClick={() => void prepareOffline()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-glace font-semibold text-ardoise"><Download size={18} /> Télécharger pour le hors ligne</button>
+                  {offline && <p role="status" className="text-sm text-slate-300">{offline}</p>}
+                  {offlineRunning && <button onClick={cancelOffline} className="min-h-10 w-full rounded-xl border border-white/15 text-sm">Annuler la préparation</button>}
+                  <button onClick={() => void load()} className="min-h-11 w-full rounded-xl bg-white/10 text-sm font-semibold">Actualiser depuis OpenStreetMap</button>
+                  {online && <button onClick={() => { setView('audit'); setSize('full') }} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><BarChart3 size={17} /> Audit du domaine</button>}
+                  <button onClick={() => void share({}, `Slope UI : ${station.name}`)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><Share2 size={17} /> Partager cette station</button>
+                  {([['bulletin', 'Ouvertures du jour'], ['webcams', 'Webcams'], ['observations', 'Observations des skieurs']] as const).map(([key, label]) => station.links?.[key] && (
+                    <a key={key} className="flex min-h-10 items-center justify-center gap-2 text-sm text-glace" href={station.links[key]} target="_blank" rel="noreferrer">{label} <ExternalLink size={14} /></a>
+                  ))}
+                  <div className="rounded-xl border border-corail/60 bg-corail/10 p-3 text-sm">
+                    <a href="tel:112" className="block min-h-8 font-semibold">Secours : appeler le 112</a>
+                    <p className="text-slate-300">{userLocation ? `Votre position : ${userLocation[1].toFixed(5)}, ${userLocation[0].toFixed(5)}` : 'Touchez « Me localiser » pour afficher vos coordonnées.'}</p>
+                  </div>
+                </section>
+                <DataManager stations={STATIONS} version={offline + (domain?.fetchedAt ?? '')} onOpen={(id) => { setStationId(id); setView('carte') }} />
+                <SettingsPanel settings={settings} onChange={patch} />
+                <section className="space-y-1 text-xs text-slate-500">
+                  <button onClick={() => file.current?.click()} className="min-h-11 w-full text-sm text-glace">Importer un export Overpass (JSON)</button>
+                  {domain && <p>OSM actualisé le {new Date(domain.fetchedAt).toLocaleString('fr-FR')} · {domain.pistes.length} pistes · {domain.lifts.length} remontées · {domain.pois?.length ?? 0} services</p>}
+                  {domain?.boundary && <p>Limite automatique : {(domain.boundary.marginMeters / 1000).toLocaleString('fr-FR')} km autour des pistes. Elle borne la carte et les itinéraires, sans rendre le terrain praticable.</p>}
+                  {!station.verified && <p className="text-amber-200">Zone de cette station pas encore contrôlée avec les données réelles.</p>}
+                  <p>Données © contributeurs OpenStreetMap (ODbL). Indications non officielles : respectez le balisage.</p>
+                </section>
+              </div>
             )}
           </Sheet>
         )
       )}
 
       <nav aria-label="Sections" className="barre">
-        {([['carte', 'Carte', MapIcon], ['liste', 'Pistes', List], ['audit', 'Audit', BarChart3]] as const).filter(([v]) => online || v !== 'audit').map(([v, label, Icon]) => (
-          <button key={v} aria-current={view === v} onClick={() => { select(null); setView(v); setPanel(null); setSize(v === 'audit' ? 'full' : 'peek') }} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${view === v ? 'text-glace' : 'text-slate-400'}`}>
+        {([['carte', 'Carte', MapIcon], ['liste', 'Pistes', List], ['route', 'Itinéraire', RouteIcon], ['plus', 'Plus', Menu]] as const).filter(([v]) => !wide || v !== 'carte').map(([v, label, Icon]) => (
+          <button key={v} aria-current={sheetView === v} onClick={() => { select(null); setView(v); setPanel(null); setPicking(null); setSize(v === 'plus' ? 'full' : 'peek') }} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${sheetView === v ? 'text-glace' : 'text-slate-400'}`}>
             <Icon size={22} />
             {label}
           </button>
         ))}
       </nav>
+      {deviceNotice && <DeviceNotice onContinue={() => { setDeviceNotice(false); patch({ deviceNoticeSeen: true }) }} />}
     </main>
   )
 }

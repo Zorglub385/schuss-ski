@@ -1,0 +1,17 @@
+{
+  "id": "astun-candanchu",
+  "name": "Astún-Candanchú",
+  "country": "ES",
+  "bbox": [
+    42.755,
+    -0.58,
+    42.845,
+    -0.45
+  ],
+  "center": [
+    -0.515,
+    42.8
+  ],
+  "verified": false,
+  "weatherAltitude": 1900
+}

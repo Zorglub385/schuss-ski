@@ -1,0 +1,17 @@
+{
+  "id": "monts-dolmes",
+  "name": "Monts d’Olmes",
+  "country": "FR",
+  "bbox": [
+    42.787,
+    1.735,
+    42.867,
+    1.845
+  ],
+  "center": [
+    1.79,
+    42.827
+  ],
+  "verified": false,
+  "weatherAltitude": 1700
+}

@@ -1,0 +1,17 @@
+{
+  "id": "goulier",
+  "name": "Goulier",
+  "country": "FR",
+  "bbox": [
+    42.71,
+    1.435,
+    42.79,
+    1.545
+  ],
+  "center": [
+    1.49,
+    42.75
+  ],
+  "verified": false,
+  "weatherAltitude": 1600
+}

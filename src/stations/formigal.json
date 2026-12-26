@@ -1,0 +1,17 @@
+{
+  "id": "formigal",
+  "name": "Formigal",
+  "country": "ES",
+  "bbox": [
+    42.7,
+    -0.47,
+    42.83,
+    -0.3
+  ],
+  "center": [
+    -0.385,
+    42.765
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

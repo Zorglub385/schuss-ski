@@ -28,9 +28,9 @@ function metres(a, b) {
   return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
 }
 const turf = {
-  distance: (a, b) => metres(a, b) / 1000,
+  distance: (a, b, o) => metres(a, b) / (o?.units === 'meters' ? 1 : 1000),
   lineString: (coordinates) => ({ geometry: { coordinates } }),
-  length: (line) => line.geometry.coordinates.slice(1).reduce((n, p, i) => n + metres(line.geometry.coordinates[i], p), 0) / 1000,
+  length: (line, o) => line.geometry.coordinates.slice(1).reduce((n, p, i) => n + metres(line.geometry.coordinates[i], p), 0) / (o?.units === 'meters' ? 1 : 1000),
   bearing: (a, b) => (Math.atan2(Math.sin((b[0] - a[0]) * rad) * Math.cos(b[1] * rad), Math.cos(a[1] * rad) * Math.sin(b[1] * rad) - Math.sin(a[1] * rad) * Math.cos(b[1] * rad) * Math.cos((b[0] - a[0]) * rad)) / rad + 360) % 360,
   along: (line, distance) => {
     const pts = line.geometry.coordinates
@@ -243,8 +243,20 @@ test('collecte OSM : bascule sur le serveur suivant et conserve le vrai message 
 test('collecte OSM : le message final expose le dernier code HTTP', async () => {
   const originalFetch = global.fetch
   global.fetch = async () => ({ ok: false, status: 503 })
-  try { await assert.rejects(() => overpassLib.scan([42.64, 1.74, 42.735, 1.86]), /HTTP 503/) }
+  try { await assert.rejects(() => overpassLib.scan([42.64, 1.74, 42.735, 1.86], { delays: [0] }), /HTTP 503/) }
   finally { global.fetch = originalFetch }
+})
+
+test('collecte OSM : un 504 est réessayé automatiquement', async () => {
+  const originalFetch = global.fetch
+  let calls = 0
+  const retries = []
+  global.fetch = async () => (++calls <= 3 ? { ok: false, status: 504 } : { ok: true, json: async () => ({ elements: [] }) })
+  try {
+    await overpassLib.scan([42.64, 1.74, 42.735, 1.86], { delays: [0, 1], onRetry: (n) => retries.push(n) })
+    assert.equal(calls, 4)
+    assert.deepEqual(retries, [2])
+  } finally { global.fetch = originalFetch }
 })
 
 test('requête Overpass : bbox interpolée, relations et géométries membres demandées', () => {
@@ -576,7 +588,7 @@ test('itinéraire local : aucune liaison inventée entre la position et le chemi
   assert.match(r.instructions[0], /liaison non tracée/)
 })
 
-const skiLib = loadTs('src/lib/skiroute.ts')
+const skiLib = loadTs('src/lib/skiroute.ts', { './analyze': analyzeLib })
 const offlineLib = loadTs('src/lib/offline.ts')
 
 test('stations : chaque fichier est valide, avec un identifiant égal à son nom', () => {
@@ -642,4 +654,68 @@ test('hors ligne : seul l’essentiel est conservé et la limite reste identique
   assert.deepEqual(light.elements.map((e) => e.id), [1, 2])
   assert.deepEqual(light.elements[0].tags, { aerialway: 'chair_lift', name: 'Local' })
   assert.deepEqual((await analyzeLib.analyze(light, axStation)).boundary.polygon, full.boundary.polygon)
+})
+
+test('bug : le départ ne saute pas vers un tracé plus éloigné', () => {
+  const near = piste('p20', 'Proche', 'bleue', [[1.8, 42.71], [1.8, 42.70]])
+  const far = piste('p21', 'Loin', 'bleue', [[1.8014, 42.701], [1.8014, 42.69]])
+  assert.equal(skiLib.skiRoute(graphOf([], [near, far]), [1.8, 42.701], [[1.8014, 42.69]], 'bleue'), null)
+})
+
+test('bug : liaison fermée, privée ou trop difficile non empruntée', () => {
+  for (const extra of [{ access: 'no' }, { 'piste:status': 'closed' }, { 'piste:abandoned': 'yes' }, { 'piste:difficulty': 'advanced' }]) {
+    const g = graphOf([], [], [way(30, { 'piste:type': 'connection', ...extra }, [A, B])])
+    assert.equal(skiLib.skiRoute(g, A, [B], 'bleue'), null, JSON.stringify(extra))
+  }
+})
+
+test('bug : viser une piste mène à son départ, pas au milieu', () => {
+  const two = { ...red, segments: [[B, [1.8, 42.705]], [[1.8, 42.705], A]] }
+  assert.deepEqual(skiLib.pisteEntries(two), [B])
+})
+
+const clusterLib = loadTs('src/lib/cluster.ts')
+const shareLib = loadTs('src/lib/share.ts')
+
+test('stations voisines : seul le domaine proche du centre est gardé', () => {
+  const center = [0.448, 42.792]
+  const at = (e, n) => offset(center, e, n)
+  const shapes = [[at(0, 0), at(0, 800)], [at(100, 800), at(900, 900)], [at(4000, 0), at(4000, 1500)]]
+  assert.deepEqual(clusterLib.mainCluster(shapes, center), [true, true, false])
+})
+
+test('liens partagés : aller-retour et valeurs invalides ignorées', () => {
+  const url = shareLib.buildLink('https://x.test/?old=1', { station: 'ax', from: { point: [1.81, 42.7], name: 'Ma position' }, to: { point: [1.82, 42.71], name: 'Bar, le Refuge' } })
+  const link = shareLib.parseLink(new URL(url).search)
+  assert.equal(link.station, 'ax')
+  assert.deepEqual(link.to, { point: [1.82, 42.71], name: 'Bar, le Refuge' })
+  assert.equal(shareLib.parseLink('?p=abc&s=../x').pin, undefined)
+  assert.equal(shareLib.parseLink('?s=../x').station, undefined)
+})
+
+test('stations : la liste des Pyrénées est complète, sans mention de club', () => {
+  assert.ok(stationFiles.length >= 41)
+  for (const [f, s] of stationFiles) {
+    assert.equal(f, `${s.id}.json`)
+    assert.ok(['FR', 'AD', 'ES'].includes(s.country), f)
+    assert.ok(stationLib.parseStation(s), f)
+    assert.equal(s.outing, undefined)
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../src/App.tsx'), 'utf8'), /Escalquens/i)
+})
+
+test('pistes larges : la surface et le court tronçon sans nom rejoignent la piste nommée', () => {
+  const o = [1.8, 42.7]
+  const p = (e, n) => offset(o, e, n)
+  const common = { difficulty: 'bleue', profile: null, lengthM: 0, snow: false }
+  const base = () => ({ ...common, areas: [], osm: [] })
+  const named = { ...base(), id: 'a', name: 'Sapins', named: true, segments: [[p(0, 0), p(0, 600)]], segSamples: [[]] }
+  const area = { ...base(), id: 'b', name: 'Tronçon sans nom', named: false, segments: [], segSamples: [], areas: [[p(-30, 100), p(30, 100), p(30, 500), p(-30, 500), p(-30, 100)]], osm: [2] }
+  const stub = { ...base(), id: 'c', name: 'Tronçon sans nom', named: false, segments: [[p(0, 600), p(0, 700)]], segSamples: [[]], osm: [3] }
+  const far = { ...base(), id: 'd', name: 'Tronçon sans nom', named: false, segments: [[p(900, 0), p(900, 500)]], segSamples: [[]], osm: [4] }
+  const pistes = [named, area, stub, far]
+  analyzeLib.mergeUnnamed(pistes, () => 1500)
+  assert.deepEqual(pistes.map((x) => x.id), ['a', 'd'])
+  assert.equal(named.areas.length, 1)
+  assert.equal(named.segments.length, 2)
 })

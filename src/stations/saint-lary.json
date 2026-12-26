@@ -1,0 +1,17 @@
+{
+  "id": "saint-lary",
+  "name": "Saint-Lary Pla d’Adet",
+  "country": "FR",
+  "bbox": [
+    42.76,
+    0.21,
+    42.87,
+    0.36
+  ],
+  "center": [
+    0.285,
+    42.815
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

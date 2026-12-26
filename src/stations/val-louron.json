@@ -1,0 +1,17 @@
+{
+  "id": "val-louron",
+  "name": "Val Louron",
+  "country": "FR",
+  "bbox": [
+    42.772,
+    0.376,
+    42.822,
+    0.436
+  ],
+  "center": [
+    0.406,
+    42.797
+  ],
+  "verified": false,
+  "weatherAltitude": 1800
+}

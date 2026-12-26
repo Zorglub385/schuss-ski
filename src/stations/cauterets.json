@@ -1,0 +1,17 @@
+{
+  "id": "cauterets",
+  "name": "Cauterets",
+  "country": "FR",
+  "bbox": [
+    42.84,
+    -0.195,
+    42.92,
+    -0.085
+  ],
+  "center": [
+    -0.14,
+    42.88
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

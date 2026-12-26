@@ -1,0 +1,17 @@
+{
+  "id": "artouste",
+  "name": "Artouste",
+  "country": "FR",
+  "bbox": [
+    42.84,
+    -0.445,
+    42.92,
+    -0.335
+  ],
+  "center": [
+    -0.39,
+    42.88
+  ],
+  "verified": false,
+  "weatherAltitude": 1800
+}

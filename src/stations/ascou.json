@@ -1,0 +1,17 @@
+{
+  "id": "ascou",
+  "name": "Ascou-Pailhères",
+  "country": "FR",
+  "bbox": [
+    42.694,
+    1.893,
+    42.754,
+    1.973
+  ],
+  "center": [
+    1.933,
+    42.724
+  ],
+  "verified": false,
+  "weatherAltitude": 1700
+}

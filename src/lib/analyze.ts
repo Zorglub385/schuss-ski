@@ -3,6 +3,7 @@ import { along, bearing, distance, length, lineString } from '@turf/turf'
 import { loadElevation } from './dem'
 import { boundsOf, buildBoundary, touchesBounds, type Boundary } from './boundary'
 import { isInsidePolygon } from './geo'
+import { mainCluster } from './cluster'
 import type { OsmData, OsmElement } from './overpass'
 import type { Difficulty, Domain, Lift, LngLat, Piste, Profile, Sample, OperationalStatus, Poi, PoiCategory } from './types'
 import type { Station } from './station'
@@ -84,6 +85,66 @@ function profileOf(coords: LngLat[], elev: (p: LngLat) => number): Profile | nul
     maxAt: max.d,
     bearing: (bearing(s[0].p, s[s.length - 1].p) + 360) % 360,
   }
+}
+
+/** Points espacés d'au plus ~20 m le long d'un tracé. */
+function everyFew(c: LngLat[]): LngLat[] {
+  return c.flatMap((p, i) => {
+    if (!i) return [p]
+    const a = c[i - 1]
+    const n = Math.max(1, Math.ceil(meters(a, p) / 20))
+    return Array.from({ length: n }, (_, k) => [a[0] + ((p[0] - a[0]) * (k + 1)) / n, a[1] + ((p[1] - a[1]) * (k + 1)) / n] as LngLat)
+  })
+}
+
+/**
+ * Les pistes larges sont dessinées dans OSM par un tracé nommé et une surface sans nom :
+ * la surface (ou le court tronçon sans nom) est rattachée à la piste qu'elle prolonge.
+ */
+export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
+  const named = pistes.filter((p) => p.named).map((p) => ({ piste: p, points: p.segments.flatMap(everyFew) }))
+  const absorbed = new Set<Piste>()
+  const touched = new Set<Piste>()
+  for (const p of pistes) {
+    if (p.named) continue
+    const compatible = (o: Piste) => o.difficulty === p.difficulty || o.difficulty === 'inconnue' || p.difficulty === 'inconnue'
+    // surfaces : la piste dont l'axe traverse le plus la surface
+    for (const area of [...p.areas]) {
+      const closed = area[0][0] === area[area.length - 1][0] && area[0][1] === area[area.length - 1][1]
+      const ring = closed ? area : [...area, area[0]]
+      let best: Piste | null = null
+      let score = 0
+      for (const { piste, points } of named) {
+        const inside = points.filter((q) => isInsidePolygon(q, ring)).length
+        const touching = !inside && compatible(piste) && area.some((v) => points.some((q) => meters(v, q) < 20))
+        const value = inside * (compatible(piste) ? 2 : 1) + (touching ? 0.5 : 0)
+        if (value > score) [best, score] = [piste, value]
+      }
+      if (best) { best.areas.push(area); best.osm.push(...p.osm); p.areas.splice(p.areas.indexOf(area), 1) }
+    }
+    // tronçons : rattachés s'ils relient la même piste aux deux bouts, ou s'ils sont courts et la touchent
+    for (const segment of [...p.segments]) {
+      const ends = [segment[0], segment[segment.length - 1]]
+      const match = named.find(({ piste, points }) => {
+        if (!compatible(piste)) return false
+        const touching = ends.filter((e) => points.some((q) => meters(e, q) < 25)).length
+        return touching === 2 || (touching === 1 && lineM(segment) < 250)
+      })
+      if (!match) continue
+      const i = p.segments.indexOf(segment)
+      match.piste.segments.push(segment)
+      match.piste.segSamples.push(p.segSamples[i])
+      match.piste.lengthM += lineM(segment)
+      match.piste.osm.push(...p.osm)
+      p.segments.splice(i, 1)
+      p.segSamples.splice(i, 1)
+      p.lengthM -= lineM(segment)
+      touched.add(match.piste)
+    }
+    if (!p.segments.length && !p.areas.length) absorbed.add(p)
+  }
+  for (const piste of touched) piste.profile = profileOf(mainChain(piste.segments), elev)
+  pistes.splice(0, pistes.length, ...pistes.filter((p) => !absorbed.has(p)))
 }
 
 const downhill = (c: LngLat[], elev: (p: LngLat) => number) => {
@@ -201,11 +262,12 @@ export async function analyze(data: OsmData, station: Station): Promise<Domain> 
     .map((e) => ({ id: e.id, tags: { ...inherited.get(e.id), ...e.tags } as Record<string, string>, c: coordsOf(e, nodes) }))
     .filter((w) => w.c.length > 1)
 
-  const elev = await loadElevation(ways.filter((w) => w.tags['piste:type'] === 'downhill' || w.tags.aerialway).flatMap((w) => w.c))
+  const isPiste = (t: Record<string, string>) => t['piste:type'] === 'downhill' || (!!station.nordic && t['piste:type'] === 'nordic')
+  const elev = await loadElevation(ways.filter((w) => isPiste(w.tags) || w.tags.aerialway).flatMap((w) => w.c))
 
   const groups = new Map<string, typeof ways>()
   for (const w of ways) {
-    if (w.tags['piste:type'] !== 'downhill' || w.tags.aerialway || lifecycleAbandoned(w.tags) || ['planned', 'abandoned', 'disused'].includes(operationalStatus(w.tags, true))) continue
+    if (!isPiste(w.tags) || w.tags.aerialway || lifecycleAbandoned(w.tags) || ['planned', 'abandoned', 'disused'].includes(operationalStatus(w.tags, true))) continue
     const name = w.tags['piste:name'] ?? w.tags.name
     const key = name ? `${normalize(name)}|${w.tags['piste:difficulty'] ?? ''}|${w.tags['piste:ref'] ?? w.tags.ref ?? ''}` : `w${w.id}`
     groups.set(key, [...(groups.get(key) ?? []), w])
@@ -215,7 +277,7 @@ export async function analyze(data: OsmData, station: Station): Promise<Domain> 
     const t = Object.assign({}, ...g.map((w) => w.tags)) as Record<string, string>
     const isArea = (w: (typeof g)[number]) =>
       w.tags.area === 'yes' || (w.c.length > 3 && meters(w.c[0], w.c[w.c.length - 1]) < 1)
-    const segments = g.filter((w) => !isArea(w)).map((w) => downhill(w.c, elev))
+    const segments = g.filter((w) => !isArea(w)).map((w) => (w.tags['piste:type'] === 'nordic' ? w.c : downhill(w.c, elev)))
     const segSamples = segments.map((s) => sample(s, elev))
     const snowVals = g.map((w) => yesNo(w.tags['piste:snowmaking'] ?? w.tags.snowmaking))
     const name = t['piste:name'] ?? t.name
@@ -292,6 +354,13 @@ export async function analyze(data: OsmData, station: Station): Promise<Domain> 
     const name = t.name ?? t['name:fr'] ?? category[1]
     return [{ id: `o${el.type[0]}${el.id}`, name, category: category[0], categoryLabel: category[1], coords, tags: t, openingHours: t.opening_hours, wheelchair: t.wheelchair, phone: t.phone ?? t['contact:phone'], website: safeWebsite(t.website ?? t['contact:website']), osm: el.id }]
   })
+  mergeUnnamed(pistes, elev)
+  // les stations voisines présentes dans le rectangle de recherche sont écartées
+  const shapes = [...pistes.flatMap((p) => [...p.segments, ...p.areas].map((line) => ({ id: p.id, line }))), ...lifts.map((l) => ({ id: l.id, line: l.coords }))]
+  const keep = station.center ? mainCluster(shapes.map((s) => s.line), station.center, station.clusterGapMeters) : shapes.map(() => true)
+  const kept = new Set(shapes.filter((_, i) => keep[i]).map((s) => s.id))
+  pistes.splice(0, pistes.length, ...pistes.filter((p) => kept.has(p.id)))
+  lifts.splice(0, lifts.length, ...lifts.filter((l) => kept.has(l.id)))
   const computed = stationBoundary(station, pistes, lifts, pois)
   const boundary = computed && data.boundary ? { ...computed, polygon: data.boundary, bounds: boundsOf(data.boundary) } : computed
   const within = (points: LngLat[]) => !boundary || points.some((p) => isInsidePolygon(p, boundary.polygon))

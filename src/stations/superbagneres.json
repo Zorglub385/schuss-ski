@@ -1,0 +1,17 @@
+{
+  "id": "superbagneres",
+  "name": "Superbagnères",
+  "country": "FR",
+  "bbox": [
+    42.727,
+    0.523,
+    42.807,
+    0.633
+  ],
+  "center": [
+    0.578,
+    42.767
+  ],
+  "verified": false,
+  "weatherAltitude": 1900
+}

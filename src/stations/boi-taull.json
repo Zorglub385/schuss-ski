@@ -1,0 +1,17 @@
+{
+  "id": "boi-taull",
+  "name": "Boí Taüll",
+  "country": "ES",
+  "bbox": [
+    42.43,
+    0.815,
+    42.51,
+    0.925
+  ],
+  "center": [
+    0.87,
+    42.47
+  ],
+  "verified": false,
+  "weatherAltitude": 2400
+}

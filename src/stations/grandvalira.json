@@ -1,0 +1,17 @@
+{
+  "id": "grandvalira",
+  "name": "Grandvalira (Soldeu, Pas de la Casa)",
+  "country": "AD",
+  "bbox": [
+    42.485,
+    1.56,
+    42.615,
+    1.82
+  ],
+  "center": [
+    1.69,
+    42.55
+  ],
+  "verified": false,
+  "weatherAltitude": 2300
+}

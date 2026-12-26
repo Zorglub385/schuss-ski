@@ -1,0 +1,17 @@
+{
+  "id": "pal-arinsal",
+  "name": "Vallnord (Pal-Arinsal)",
+  "country": "AD",
+  "bbox": [
+    42.515,
+    1.415,
+    42.595,
+    1.525
+  ],
+  "center": [
+    1.47,
+    42.555
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

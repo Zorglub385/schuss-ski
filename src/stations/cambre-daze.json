@@ -1,0 +1,17 @@
+{
+  "id": "cambre-daze",
+  "name": "Cambre d’Aze",
+  "country": "FR",
+  "bbox": [
+    42.45,
+    2.065,
+    42.53,
+    2.175
+  ],
+  "center": [
+    2.12,
+    42.49
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

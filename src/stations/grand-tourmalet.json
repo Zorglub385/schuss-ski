@@ -1,0 +1,17 @@
+{
+  "id": "grand-tourmalet",
+  "name": "Grand Tourmalet",
+  "country": "FR",
+  "bbox": [
+    42.845,
+    0.065,
+    42.965,
+    0.265
+  ],
+  "center": [
+    0.165,
+    42.905
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

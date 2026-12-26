@@ -1,0 +1,17 @@
+{
+  "id": "vallter",
+  "name": "Vallter 2000",
+  "country": "ES",
+  "bbox": [
+    42.387,
+    2.21,
+    42.467,
+    2.32
+  ],
+  "center": [
+    2.265,
+    42.427
+  ],
+  "verified": false,
+  "weatherAltitude": 2200
+}

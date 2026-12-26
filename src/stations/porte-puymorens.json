@@ -1,0 +1,17 @@
+{
+  "id": "porte-puymorens",
+  "name": "Porté-Puymorens",
+  "country": "FR",
+  "bbox": [
+    42.509,
+    1.771,
+    42.589,
+    1.881
+  ],
+  "center": [
+    1.826,
+    42.549
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

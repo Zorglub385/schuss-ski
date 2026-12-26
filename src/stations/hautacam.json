@@ -1,0 +1,17 @@
+{
+  "id": "hautacam",
+  "name": "Hautacam",
+  "country": "FR",
+  "bbox": [
+    42.932,
+    -0.063,
+    43.012,
+    0.047
+  ],
+  "center": [
+    -0.008,
+    42.972
+  ],
+  "verified": false,
+  "weatherAltitude": 1600
+}

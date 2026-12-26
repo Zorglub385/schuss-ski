@@ -1,0 +1,17 @@
+{
+  "id": "la-molina",
+  "name": "La Molina",
+  "country": "ES",
+  "bbox": [
+    42.3,
+    1.905,
+    42.37,
+    1.985
+  ],
+  "center": [
+    1.945,
+    42.335
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

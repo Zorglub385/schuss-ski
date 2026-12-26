@@ -1,0 +1,17 @@
+{
+  "id": "formigueres",
+  "name": "Formiguères",
+  "country": "FR",
+  "bbox": [
+    42.58,
+    2.005,
+    42.66,
+    2.115
+  ],
+  "center": [
+    2.06,
+    42.62
+  ],
+  "verified": false,
+  "weatherAltitude": 1900
+}

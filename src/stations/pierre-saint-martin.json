@@ -1,0 +1,17 @@
+{
+  "id": "pierre-saint-martin",
+  "name": "La Pierre Saint-Martin",
+  "country": "FR",
+  "bbox": [
+    42.937,
+    -0.805,
+    43.017,
+    -0.695
+  ],
+  "center": [
+    -0.75,
+    42.977
+  ],
+  "verified": false,
+  "weatherAltitude": 1900
+}

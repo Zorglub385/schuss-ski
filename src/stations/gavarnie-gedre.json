@@ -1,0 +1,17 @@
+{
+  "id": "gavarnie-gedre",
+  "name": "Gavarnie-Gèdre",
+  "country": "FR",
+  "bbox": [
+    42.689,
+    -0.095,
+    42.769,
+    0.015
+  ],
+  "center": [
+    -0.04,
+    42.729
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

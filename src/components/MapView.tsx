@@ -38,7 +38,8 @@ interface Props {
   noSnow: boolean
   is3d: boolean
   padding: () => { top: number; bottom: number; left: number; right: number }
-  onSelect(id: string | null): void
+  onSelect(id: string | null, at: LngLat): void
+  markers: { point: LngLat; color: string }[]
 }
 
 export const AGE_STEPS = [
@@ -238,8 +239,9 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
       }
       const f =
         hit(2, ['labels']) ?? hit(6, ['poi-hit']) ?? hit(5, ['lift-hit']) ?? hit(5, ['piste-hit', 'area-hit']) ?? hit(14, ['poi-hit', 'lift-hit', 'piste-hit', 'area-hit'])
-      latest.current.onSelect((f?.properties.id as string) ?? null)
+      latest.current.onSelect((f?.properties.id as string) ?? null, [e.lngLat.lng, e.lngLat.lat])
     })
+    if (matchMedia('(pointer: fine)').matches) m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
     m.on('touchstart', stopFlyover)
     m.on('mousedown', stopFlyover)
     const ro = new ResizeObserver(() => m.resize())
@@ -262,7 +264,12 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
   const { domain, selected, base, pisteMode, liftMode, noSnow, is3d } = props
 
   useEffect(() => {
-    if (!ready || !domain) return
+    if (!ready) return
+    if (!domain) {
+      // changement de station : rien de l'ancienne ne doit rester (voile de limite compris)
+      for (const id of ['boundary', 'pistes', 'areas', 'lifts', 'ends', 'labels', 'pois', 'steep', 'cursor', 'route', 'user']) src(id).setData(empty)
+      return
+    }
     const m = map.current!
     let cancelled = false
     const pistes: GeoJSON.Feature[] = []
@@ -361,13 +368,14 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
     stopFlyover()
   }, [ready, selected])
 
-  const fit = (coords: LngLat[], bearing?: number, maxZoom = 15) => {
+  const fit = (coords: LngLat[], bearing?: number, maxZoom = 15, flat = false) => {
     if (!coords.length) return
     const m = map.current!
     if (coords.length === 1) { m.easeTo({ center: coords[0], zoom: maxZoom, bearing: bearing ?? m.getBearing(), pitch: latest.current.is3d ? 58 : 0, padding: latest.current.padding(), duration: 900 }); return }
     const b = coords.reduce((acc, c) => acc.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]))
     const cam = m.cameraForBounds(b, { padding: latest.current.padding(), bearing: bearing ?? m.getBearing(), maxZoom })
-    if (cam) m.easeTo({ ...cam, pitch: latest.current.is3d ? 58 : 0, duration: 1100 })
+    // un itinéraire se lit à plat : le relief fausserait le cadrage
+    if (cam) m.easeTo({ ...cam, pitch: latest.current.is3d && !flat ? 58 : 0, duration: 1100 })
   }
 
   const overview = () => {
@@ -381,6 +389,12 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
   useEffect(() => {
     if (ready && !domain) map.current?.easeTo({ center: props.station.center, zoom: 12.4, duration: 500 })
   }, [ready, props.station.id, domain])
+
+  useEffect(() => {
+    if (!map.current) return
+    const placed = props.markers.map((mk) => new maplibregl.Marker({ color: mk.color }).setLngLat(mk.point).addTo(map.current!))
+    return () => placed.forEach((mk) => mk.remove())
+  }, [JSON.stringify(props.markers)])
 
   useImperativeHandle(ref, () => ({
     focus(item: Piste | Lift | Poi) {
@@ -397,7 +411,7 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
     setRoute(parts) {
       const usable = parts?.filter((p) => p.coords.length > 1) ?? []
       if (map.current?.getSource('route')) src('route').setData(fc(usable.map((p) => line(p.coords, { walk: p.walk }))))
-      if (usable.length) fit(usable.flatMap((p) => p.coords), undefined, 16)
+      if (usable.length) fit(usable.flatMap((p) => p.coords), 0, 16, true)
     },
     flyover(coords: LngLat[], done: () => void) {
       stopFlyover()
@@ -421,7 +435,7 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
         }
         // le point suivi reste au milieu de la partie visible, au-dessus de la fiche
         const wide = innerWidth >= 1024
-        m.jumpTo({ center: here, bearing: head, pitch: 66, zoom: 15, padding: { top: 60, left: 0, right: wide ? innerWidth * 0.4 : 0, bottom: wide ? 0 : innerHeight * 0.42 } })
+        m.jumpTo({ center: here, bearing: head, pitch: 66, zoom: 15, padding: { top: 60, left: 0, right: 0, bottom: wide ? 0 : innerHeight * 0.42 } })
         src('cursor').setData(fc([point(here, {})]))
         if (k < 1) raf.current = requestAnimationFrame(frame)
         else stopFlyover()

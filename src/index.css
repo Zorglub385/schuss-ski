@@ -31,8 +31,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .maplibregl-ctrl-bottom-left { bottom: var(--barre); }
 @media (min-width: 1024px) {
-  .sheet, .sheet-peek, .sheet-full { left: auto; width: 40%; top: 0; bottom: var(--barre); height: auto; border-radius: 0; padding-top: 0.5rem; border-left: 1px solid rgb(255 255 255 / 0.14); }
-  .barre { left: 60%; }
+  .sheet, .sheet-peek, .sheet-full { right: auto; width: 26rem; top: 4.5rem; bottom: var(--barre); height: auto; border-radius: 0; border-top: 0; background: var(--color-ardoise); }
+  .barre { right: auto; width: 26rem; }
   .maplibregl-ctrl-bottom-left { bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }

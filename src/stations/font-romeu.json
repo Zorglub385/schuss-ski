@@ -1,0 +1,17 @@
+{
+  "id": "font-romeu",
+  "name": "Font-Romeu Pyrénées 2000",
+  "country": "FR",
+  "bbox": [
+    42.47,
+    1.965,
+    42.56,
+    2.085
+  ],
+  "center": [
+    2.025,
+    42.515
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

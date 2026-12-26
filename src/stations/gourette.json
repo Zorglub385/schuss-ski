@@ -1,0 +1,17 @@
+{
+  "id": "gourette",
+  "name": "Gourette",
+  "country": "FR",
+  "bbox": [
+    42.917,
+    -0.387,
+    42.997,
+    -0.277
+  ],
+  "center": [
+    -0.332,
+    42.957
+  ],
+  "verified": false,
+  "weatherAltitude": 1900
+}

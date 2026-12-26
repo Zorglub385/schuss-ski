@@ -1,0 +1,17 @@
+{
+  "id": "le-mourtis",
+  "name": "Le Mourtis",
+  "country": "FR",
+  "bbox": [
+    42.88,
+    0.7,
+    42.96,
+    0.81
+  ],
+  "center": [
+    0.755,
+    42.92
+  ],
+  "verified": false,
+  "weatherAltitude": 1600
+}

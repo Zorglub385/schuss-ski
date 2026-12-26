@@ -14,8 +14,9 @@ export interface LiftMeta {
 export interface Station {
   id: string
   name: string
-  order?: number
-  outing?: string
+  country: 'FR' | 'AD' | 'ES'
+  nordic?: boolean // station de ski de fond : les pistes nordiques sont affichées
+  clusterGapMeters?: number // écart maximal entre secteurs d'une même station
   bbox: [number, number, number, number] // zone de recherche du cœur : sud, ouest, nord, est
   center: LngLat
   verified: boolean // le contour a été contrôlé avec les données réelles
@@ -41,5 +42,5 @@ export function parseStation(raw: unknown): Station {
   if (typeof s.name !== 'string' || !s.name) throw new Error(`Station ${s.id} : « name » manquant.`)
   if (!s.bbox || !isValidBounds(s.bbox)) throw new Error(`Station ${s.id} : « bbox » invalide, attendu [sud, ouest, nord, est].`)
   const [south, west, north, east] = s.bbox
-  return { ...s, center: s.center ?? [(west + east) / 2, (south + north) / 2], verified: s.verified === true, boundary: { ...DEFAULT_BOUNDARY, ...s.boundary } } as Station
+  return { ...s, country: s.country ?? 'FR', center: s.center ?? [(west + east) / 2, (south + north) / 2], verified: s.verified === true, boundary: { ...DEFAULT_BOUNDARY, ...s.boundary } } as Station
 }

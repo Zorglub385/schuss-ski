@@ -1,46 +1,56 @@
-# Slope UI V3.0-dev — Ax 3 Domaines
+# Slope UI
 
-Application web cartographique et d'audit des domaines skiables. Ax 3 Domaines est la station pilote ; chaque station est un fichier de `src/stations/` (voir [`src/stations/README.md`](./src/stations/README.md)).
+Le GPS des pistes des Pyrénées : carte 3D, itinéraires à ski et à pied, partage de positions et mode hors ligne, dans une application web installable (PWA).
 
-## Cahier des charges du moteur
+## Fonctions
 
-Voir [`CAHIER-DES-CHARGES-MOTEUR.md`](./CAHIER-DES-CHARGES-MOTEUR.md) : cartographie hybride réaliste et paquet hors ligne domaine + données essentielles.
+- **43 stations** françaises, andorranes et espagnoles, avec recherche, favoris et tri par distance.
+- **Itinéraires** entre deux lieux quelconques (piste, remontée, service, point touché sur la carte, position GPS), avec les moments où déchausser.
+- **Partage** d'un point, d'une position, d'un itinéraire ou d'une station par lien.
+- **Hors ligne** : téléchargement par station et gestionnaire des données enregistrées.
+- Audit du domaine, pentes réelles, météo, services (restaurants, toilettes, secours…).
 
-## Installation locale
+## Démarrer
 
-Prérequis : Node.js compatible avec Vite 8 et npm.
+Node 22 ou plus récent.
 
 ```bash
 npm ci
-npm test
-npm run build
-npm run preview
+npm run dev      # développement
+npm test         # tests
+npm run build    # production dans dist/
 ```
 
-Pour le développement :
+La géolocalisation et le mode hors ligne demandent HTTPS (ou `localhost`).
 
-```bash
-npm run dev
-```
+## Déploiement (Vercel)
 
-La géolocalisation et le mode hors ligne nécessitent un contexte sécurisé (HTTPS ou localhost).
+Le fichier `vercel.json` suffit : importer le dépôt, c'est tout. L'aperçu des liens (WhatsApp, etc.) utilise l'adresse de production fournie par Vercel (`VERCEL_PROJECT_PRODUCTION_URL`). Sur un autre hébergeur, définir `SITE_URL=https://votre-domaine` au moment de la construction.
 
-## Vérification
+## Installer sur téléphone
 
-- 56 tests de régression passent ; `npm run build` réussit après `npm ci`.
-- Essai Chromium avec données simulées (téléphone et bureau) : limite, itinéraire local, paquet hors ligne, groupes de points, migration des données.
-- Non vérifiés : données OSM réelles, fonds IGN/OpenFreeMap, Safari/iPhone, mode avion et GPS sur le terrain.
-- La navigation est bornée par la limite automatique (`src/lib/boundary.ts`) : enveloppe de la station + marge. Ce n’est ni la frontière officielle du domaine, ni une garantie que le terrain est praticable.
-- Lire `RAPPORT-CORRECTIONS-V3.0-dev.md` et `test/MANUEL-UI.md` avant toute publication. `AUDIT-TECHNIQUE.md` décrit l’état antérieur (V2.4).
+- iPhone : Safari, Partager, « Sur l'écran d'accueil ».
+- Android : Chrome, menu, « Installer l'application ».
 
-## Données et limites
+## Organisation
 
-- OpenStreetMap fournit les objets cartographiques et le réseau piéton, pas les états officiels d'exploitation.
-- Open-Meteo fournit une estimation météorologique, pas les mesures des capteurs de la station.
-- Les statuts inconnus restent inconnus ; ils ne sont pas assimilés à « ouvert ».
-- La disponibilité d’un service dépend de sa présence et de sa qualité de description dans OpenStreetMap.
-- Le fond outdoor vectoriel utilise OpenFreeMap / OpenMapTiles ; c’est un service public sans garantie de disponibilité permanente. Prévoir un fournisseur ou un hébergement de secours avant une exploitation critique.
+| Dossier | Contenu |
+| --- | --- |
+| `src/stations/` | un fichier JSON par station ([format](src/stations/README.md)) |
+| `src/lib/` | moteur : collecte OSM, analyse, itinéraires, limite, hors ligne, liens |
+| `src/components/` | carte, itinéraire, sélecteur de station, fiches, réglages |
+| `test/` | tests de non-régression |
 
-## Licence des données
+## Ajouter une station
 
-Les données OpenStreetMap sont soumises à l'ODbL et nécessitent l'attribution appropriée. Les fonds IGN et les tuiles d'altitude ont leurs propres conditions d'utilisation : vérifier les conditions des fournisseurs avant un déploiement public à grande échelle. Le téléchargement hors ligne ne précharge pas les tuiles tierces non autorisées ; les fonds déjà consultés peuvent rester en cache.
+Créer `src/stations/<id>.json` avec `id`, `name`, `country`, `bbox` et `center`. Aucun code à modifier.
+
+## Limites connues
+
+- Les données viennent d'OpenStreetMap : une piste absente ou mal dessinée là-bas le sera ici.
+- Les emprises des stations (`verified: false`) sont approximatives et restent à contrôler avec les données réelles.
+- L'ouverture des pistes et remontées n'est pas connue en temps réel. Les itinéraires sont indicatifs : suivez le balisage. Secours : **112**.
+
+## Données et licence
+
+Code sous licence MIT. Données © contributeurs OpenStreetMap (ODbL), fonds IGN Géoplateforme et OpenFreeMap, relief Terrain Tiles, météo Open-Meteo, itinéraires piétons Valhalla.

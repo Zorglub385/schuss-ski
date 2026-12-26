@@ -1,0 +1,17 @@
+{
+  "id": "masella",
+  "name": "Masella",
+  "country": "ES",
+  "bbox": [
+    42.31,
+    1.845,
+    42.39,
+    1.955
+  ],
+  "center": [
+    1.9,
+    42.35
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

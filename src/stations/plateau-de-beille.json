@@ -1,0 +1,18 @@
+{
+  "id": "plateau-de-beille",
+  "name": "Plateau de Beille",
+  "country": "FR",
+  "bbox": [
+    42.67,
+    1.61,
+    42.77,
+    1.77
+  ],
+  "center": [
+    1.69,
+    42.72
+  ],
+  "verified": false,
+  "weatherAltitude": 1800,
+  "nordic": true
+}

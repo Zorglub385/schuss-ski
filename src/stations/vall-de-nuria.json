@@ -1,0 +1,17 @@
+{
+  "id": "vall-de-nuria",
+  "name": "Vall de Núria",
+  "country": "ES",
+  "bbox": [
+    42.36,
+    2.1,
+    42.44,
+    2.21
+  ],
+  "center": [
+    2.155,
+    42.4
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

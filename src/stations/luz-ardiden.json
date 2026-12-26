@@ -1,0 +1,17 @@
+{
+  "id": "luz-ardiden",
+  "name": "Luz-Ardiden",
+  "country": "FR",
+  "bbox": [
+    42.835,
+    -0.119,
+    42.915,
+    -0.009
+  ],
+  "center": [
+    -0.064,
+    42.875
+  ],
+  "verified": false,
+  "weatherAltitude": 2000
+}

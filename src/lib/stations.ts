@@ -9,4 +9,4 @@ export const STATIONS: Station[] = Object.entries(files)
   .flatMap(([path, raw]) => {
     try { return [parseStation(raw)] } catch (error) { console.error(path, error); return [] }
   })
-  .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name, 'fr'))
+  .sort((a, b) => a.name.localeCompare(b.name, 'fr'))

@@ -1,0 +1,18 @@
+{
+  "id": "payolle",
+  "name": "Payolle",
+  "country": "FR",
+  "bbox": [
+    42.88,
+    0.22,
+    42.98,
+    0.36
+  ],
+  "center": [
+    0.29,
+    42.93
+  ],
+  "verified": false,
+  "weatherAltitude": 1200,
+  "nordic": true
+}
