@@ -1,0 +1,18 @@
+{
+  "id": "piau",
+  "name": "Piau-Engaly",
+  "order": 3,
+  "outing": "23 janvier 2027",
+  "bbox": [
+    42.749,
+    0.113,
+    42.819,
+    0.203
+  ],
+  "center": [
+    0.158,
+    42.784
+  ],
+  "verified": false,
+  "weatherAltitude": 2100
+}

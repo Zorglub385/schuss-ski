@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Slope UI">
+  <title>Slope UI</title>
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <path d="M56 392 206 148l62 100 42-60 146 204z" fill="#F8FAFC"/>
+  <path d="M310 188l146 204H330l-62-144z" fill="#CBD5E1"/>
+  <path d="M206 190c58 44-62 74-8 118s150 26 112 84" fill="none" stroke="#38BDF8" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="206" cy="190" r="23" fill="#FDE047" stroke="#0F172A" stroke-width="10"/>
+</svg>

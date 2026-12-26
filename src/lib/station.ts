@@ -1,0 +1,45 @@
+// Format d'un fichier de station (src/stations/*.json). Seuls id, name et bbox sont obligatoires.
+import { DEFAULT_BOUNDARY, type BoundaryConfig } from './boundary'
+import { isValidBounds } from './geo'
+import type { LngLat } from './types'
+
+export interface LiftMeta {
+  match: string[] // noms OSM normalisés
+  code: string
+  year: number
+  sector: string
+  lowStart?: boolean // télécabine partant de la ville
+}
+
+export interface Station {
+  id: string
+  name: string
+  order?: number
+  outing?: string
+  bbox: [number, number, number, number] // zone de recherche du cœur : sud, ouest, nord, est
+  center: LngLat
+  verified: boolean // le contour a été contrôlé avec les données réelles
+  boundary: BoundaryConfig
+  weatherAltitude?: number
+  links?: { bulletin?: string; webcams?: string; observations?: string }
+  marketing?: {
+    km: number
+    pistes: { verte: number; bleue: number; rouge: number; noire: number }
+    dayPass: number
+    dayPassNote: string
+    altMin: number
+    altMax: number
+    snowGuns: string
+  }
+  lifts?: LiftMeta[]
+  sources?: { label: string; url: string }[]
+}
+
+export function parseStation(raw: unknown): Station {
+  const s = raw as Partial<Station>
+  if (!s || typeof s.id !== 'string' || !/^[a-z0-9-]+$/.test(s.id)) throw new Error('Station : « id » manquant ou invalide (minuscules, chiffres, tirets).')
+  if (typeof s.name !== 'string' || !s.name) throw new Error(`Station ${s.id} : « name » manquant.`)
+  if (!s.bbox || !isValidBounds(s.bbox)) throw new Error(`Station ${s.id} : « bbox » invalide, attendu [sud, ouest, nord, est].`)
+  const [south, west, north, east] = s.bbox
+  return { ...s, center: s.center ?? [(west + east) / 2, (south + north) / 2], verified: s.verified === true, boundary: { ...DEFAULT_BOUNDARY, ...s.boundary } } as Station
+}

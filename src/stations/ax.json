@@ -1,0 +1,243 @@
+{
+  "id": "ax",
+  "name": "Ax 3 Domaines",
+  "order": 1,
+  "outing": "21 mars 2027",
+  "bbox": [
+    42.64,
+    1.74,
+    42.735,
+    1.86
+  ],
+  "center": [
+    1.812,
+    42.69
+  ],
+  "verified": false,
+  "weatherAltitude": 1900,
+  "links": {
+    "bulletin": "https://www.ax.ski/fr/ouverture-pistes",
+    "webcams": "https://www.ax.ski/fr/webcams",
+    "observations": "https://www.skipass.com/live/Ax-les-Thermes/"
+  },
+  "marketing": {
+    "km": 80,
+    "pistes": {
+      "verte": 10,
+      "bleue": 13,
+      "rouge": 10,
+      "noire": 5
+    },
+    "dayPass": 47.5,
+    "dayPassNote": "Journée adulte affichée par ax.ski, présentée comme tarif réduit en ouverture partielle (47 € relevés pour 2025-2026).",
+    "altMin": 1400,
+    "altMax": 2300,
+    "snowGuns": "195 à 284 canons selon les sources"
+  },
+  "lifts": [
+    {
+      "match": [
+        "bonascre le saquet",
+        "bonascre saquet"
+      ],
+      "code": "TCD6",
+      "year": 1986,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "ax bonascre"
+      ],
+      "code": "TCD16",
+      "year": 2002,
+      "sector": "Bonascre",
+      "lowStart": true
+    },
+    {
+      "match": [
+        "lievre blanc"
+      ],
+      "code": "TSD6",
+      "year": 2006,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "mansedre"
+      ],
+      "code": "TSF4",
+      "year": 2006,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "lusclade"
+      ],
+      "code": "TKD1",
+      "year": 1969,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "lisiere"
+      ],
+      "code": "TKD1",
+      "year": 1971,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "gypaete"
+      ],
+      "code": "TKE1",
+      "year": 2016,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "bulle"
+      ],
+      "code": "Tapis",
+      "year": 2016,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "desman"
+      ],
+      "code": "Télécorde",
+      "year": 2016,
+      "sector": "Bonascre"
+    },
+    {
+      "match": [
+        "tute"
+      ],
+      "code": "TSD6",
+      "year": 2000,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "ours"
+      ],
+      "code": "TSF2",
+      "year": 1982,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "casse"
+      ],
+      "code": "TKD1",
+      "year": 1957,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "col"
+      ],
+      "code": "TKD1",
+      "year": 1955,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "chalets"
+      ],
+      "code": "TKD1",
+      "year": 1984,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "ecole"
+      ],
+      "code": "TKF1",
+      "year": 1980,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "flocon"
+      ],
+      "code": "Télécorde",
+      "year": 1999,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "ariane"
+      ],
+      "code": "Télécorde",
+      "year": 2018,
+      "sector": "Saquet"
+    },
+    {
+      "match": [
+        "rebenty"
+      ],
+      "code": "TSF3",
+      "year": 1984,
+      "sector": "Campels"
+    },
+    {
+      "match": [
+        "bisorne"
+      ],
+      "code": "TSF4",
+      "year": 2019,
+      "sector": "Campels"
+    },
+    {
+      "match": [
+        "orry"
+      ],
+      "code": "TKD1",
+      "year": 2000,
+      "sector": "Campels"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Tarif journée : ax.ski",
+      "url": "https://www.ax.ski/fr/forfait-journee-ax"
+    },
+    {
+      "label": "80 km, 38 pistes : alti-mag",
+      "url": "https://www.alti-mag.com/domaines-skiables/ax-3-domaines"
+    },
+    {
+      "label": "Années des remontées : Wikipédia",
+      "url": "https://fr.wikipedia.org/wiki/Ax_3_Domaines"
+    },
+    {
+      "label": "Tracés et services : © contributeurs OpenStreetMap",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "label": "Bulletin officiel des ouvertures",
+      "url": "https://www.ax.ski/fr/ouverture-pistes"
+    },
+    {
+      "label": "Webcams officielles",
+      "url": "https://www.ax.ski/fr/webcams"
+    },
+    {
+      "label": "Observations communautaires : Skipass Live",
+      "url": "https://www.skipass.com/live/Ax-les-Thermes/"
+    },
+    {
+      "label": "API de bulletin Pyrénéige (accès sur demande)",
+      "url": "https://www.pyreneige.fr/ressources/api/"
+    },
+    {
+      "label": "Météo : Open-Meteo",
+      "url": "https://open-meteo.com/"
+    },
+    {
+      "label": "Fond de carte : IGN Géoplateforme",
+      "url": "https://cartes.gouv.fr/"
+    }
+  ]
+}
