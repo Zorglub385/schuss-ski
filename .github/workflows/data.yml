@@ -38,6 +38,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data
+          if [ -f scripts/reference.json ]; then git add scripts/reference.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "Données OpenStreetMap à jour"
           git pull --rebase

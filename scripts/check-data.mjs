@@ -6,10 +6,16 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { PNG } from 'pngjs'
 import { loader, root } from './load-ts.mjs'
+import { kmBetween, loadReference, matchReference } from './reference.mjs'
 
-// l'altitude vient d'un service en ligne : inutile pour ces contrôles
-const loadTs = loader({ './dem': { loadElevation: async () => () => 2000 } })
+// Le même relief que dans l'application : on prête à Node les deux fonctions du navigateur qu'utilise dem.ts.
+// Sans lui, le sens des pistes, et donc les itinéraires contrôlés, ne seraient pas ceux de l'application.
+globalThis.createImageBitmap = async (blob) => PNG.sync.read(Buffer.from(await blob.arrayBuffer()))
+globalThis.document = { createElement: () => { let image; return { getContext: () => ({ drawImage: (i) => { image = i }, getImageData: () => image }) } } }
+
+const loadTs = loader()
 const { analyze } = loadTs('src/lib/analyze.ts')
 const { parseStation } = loadTs('src/lib/station.ts')
 const { buildSkiGraph, pisteEntries, meters } = loadTs('src/lib/skiroute.ts')
@@ -57,6 +63,7 @@ const stations = fs.readdirSync(path.join(root, 'src/stations')).filter((f) => f
   .filter((s) => !only.length || only.includes(s.id))
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 const index = readJson('public/data/index.json')
+const areas = await loadReference()
 const results = []
 const ids = new Map()
 
@@ -101,6 +108,24 @@ for (const station of stations) {
       if (want && Math.abs(r[key] - want) / want > 0.25) r.warnings.push(`${r[key]} ${label} au lieu d’environ ${want}`)
     }
 
+    // comparaison avec la référence indépendante
+    const ref = matchReference(station, areas)
+    if (areas.length && !ref) r.warnings.push('introuvable dans OpenSkiMap')
+    if (ref) {
+      r.reference = ref.name
+      if (!ref.open) r.errors.push(`« ${ref.name} » est indiquée ${ref.status} (fermée) par OpenSkiMap`)
+      const km = domain.pistes.reduce((n, p) => n + p.lengthM, 0) / 1000
+      const want = ref.downhillKm + (station.nordic ? ref.nordicKm : 0)
+      if (want >= 3 && !station.linkedWith) {
+        r.ratio = Math.round((km / want) * 100)
+        if (r.ratio < 60) r.warnings.push(`incomplète : ${Math.round(km)} km de pistes sur ${Math.round(want)} km connus`)
+        if (r.ratio > 170) r.warnings.push(`trop grande : ${Math.round(km)} km pour ${Math.round(want)} km connus, voisine incluse ?`)
+      }
+      if (ref.lifts >= 3 && !station.linkedWith && Math.abs(domain.lifts.length - ref.lifts) / ref.lifts > 0.35) r.warnings.push(`${domain.lifts.length} remontées, ${ref.lifts} selon la référence`)
+      const off = kmBetween(station.center, ref.center)
+      if (off > 2.5) r.warnings.push(`centre à ${off.toFixed(1)} km de « ${ref.name} »`)
+    }
+
     if (!station.nordic && domain.lifts.length) {
       const { total, cut } = connectivity(domain, data)
       r.reachable = total ? Math.round((1 - cut.length / total) * 100) : 0
@@ -137,13 +162,13 @@ if (protect) {
 
 const bad = results.filter((r) => r.errors.length)
 const doubtful = results.filter((r) => !r.errors.length && r.warnings.length)
-const line = (r) => `| ${r.errors.length ? '❌' : r.warnings.length ? '⚠️' : '✅'} | ${r.name} | ${r.pistes ?? '–'} | ${r.lifts ?? '–'} | ${r.reachable === undefined ? '–' : `${r.reachable} %`} | ${[...r.errors, ...r.warnings].join(' ; ')} |`
+const line = (r) => `| ${r.errors.length ? '❌' : r.warnings.length ? '⚠️' : '✅'} | ${r.name} | ${r.pistes ?? '–'} | ${r.lifts ?? '–'} | ${r.ratio === undefined ? '–' : `${r.ratio} %`} | ${r.reachable === undefined ? '–' : `${r.reachable} %`} | ${[...r.errors, ...r.warnings].join(' ; ')} |`
 const report = `## Contrôle des stations
 
 ${results.length} stations : **${bad.length} en erreur**, **${doubtful.length} à vérifier**, ${results.length - bad.length - doubtful.length} correctes.
 
-| | Station | Pistes | Remontées | Pistes reliées | Remarques |
-| --- | --- | --- | --- | --- | --- |
+| | Station | Pistes | Remontées | Km / référence | Pistes reliées | Remarques |
+| --- | --- | --- | --- | --- | --- | --- |
 ${[...bad, ...doubtful, ...results.filter((r) => !r.errors.length && !r.warnings.length)].map(line).join('\n')}
 `
 fs.writeFileSync(path.join(root, 'data-report.md'), report)

@@ -727,3 +727,15 @@ test('stations voisines : une petite station n’est pas avalée par le gros dom
   const shapes = [[at(0, 0), at(0, 900)], [at(2000, 0), at(7000, 0)], [at(2000, 100), at(7000, 3000)]]
   assert.deepEqual(clusterLib.mainCluster(shapes, center), [true, false, false])
 })
+
+test('contrôle : la station est rapprochée du bon domaine de référence', async () => {
+  const { matchReference, summarize } = await import('../scripts/reference.mjs')
+  const feature = (name, lon, lat, status = 'operating') => ({ properties: { name, status, activities: ['downhill'], statistics: { runs: { byActivity: { downhill: { byDifficulty: { easy: { count: 2, lengthInKm: 4 }, expert: { count: 1, lengthInKm: 1.5 } } } } }, lifts: { byType: { chair_lift: { count: 3 } } } } }, geometry: { type: 'Point', coordinates: [lon, lat] } })
+  const areas = summarize([feature('Peyragudes', 0.445, 42.79), feature('Val Louron', 0.385, 42.79), feature('Zermatt', 7.7, 46)])
+  assert.equal(areas.length, 2)
+  const found = matchReference({ id: 'val-louron', name: 'Val Louron', center: [0.406, 42.797] }, areas)
+  assert.equal(found.name, 'Val Louron')
+  assert.equal(found.downhillKm, 5.5)
+  assert.equal(found.lifts, 3)
+  assert.equal(matchReference({ id: 'guzet', name: 'Guzet', center: [1.3, 42.79] }, areas), null)
+})
