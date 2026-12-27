@@ -2,21 +2,9 @@
 // Lancé par GitHub Actions (.github/workflows/data.yml). Usage : node scripts/fetch-data.mjs [id…]
 import fs from 'node:fs'
 import path from 'node:path'
-import { createRequire } from 'node:module'
+import { loader, root } from './load-ts.mjs'
 
-const require = createRequire(import.meta.url)
-const ts = require('typescript-api')
-const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..')
-
-const cache = new Map()
-function loadTs(file) {
-  if (cache.has(file)) return cache.get(file)
-  const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText
-  const mod = { exports: {} }
-  cache.set(file, mod.exports)
-  new Function('require', 'module', 'exports', js)((id) => (id.startsWith('.') ? loadTs(path.join(path.dirname(file), `${id}.ts`)) : require(id)), mod, mod.exports)
-  return mod.exports
-}
+const loadTs = loader()
 const { query } = loadTs(path.join(root, 'src/lib/overpass.ts'))
 const { mainCluster } = loadTs(path.join(root, 'src/lib/cluster.ts'))
 const { boundsOf, expandBounds } = loadTs(path.join(root, 'src/lib/boundary.ts'))

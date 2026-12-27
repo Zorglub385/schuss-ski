@@ -13,5 +13,8 @@
     42.335
   ],
   "verified": false,
-  "weatherAltitude": 2000
+  "weatherAltitude": 2000,
+  "linkedWith": [
+    "masella"
+  ]
 }

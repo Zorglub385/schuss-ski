@@ -15,6 +15,8 @@ export interface Station {
   id: string
   name: string
   country: 'FR' | 'AD' | 'ES'
+  expected?: { pistes?: number; lifts?: number } // chiffres officiels, pour le robot de contrôle
+  linkedWith?: string[] // stations reliées : partager les mêmes pistes est normal
   nordic?: boolean // station de ski de fond : les pistes nordiques sont affichées
   clusterGapMeters?: number // écart maximal entre secteurs d'une même station
   bbox: [number, number, number, number] // zone de recherche du cœur : sud, ouest, nord, est

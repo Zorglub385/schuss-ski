@@ -6,10 +6,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/fetch-data.mjs', 'src/stations/*.json', '.github/workflows/data.yml']
+    paths: ['scripts/*.mjs', 'src/stations/*.json', '.github/workflows/data.yml']
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: data
@@ -26,6 +27,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/fetch-data.mjs
+      - name: Contrôler chaque station
+        if: always()
+        run: |
+          node scripts/check-data.mjs --protect
+          cat data-report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publier les données
         if: always()
         run: |
@@ -36,3 +42,16 @@ jobs:
           git commit -m "Données OpenStreetMap à jour"
           git pull --rebase
           git push
+      - name: Mettre à jour le suivi des stations
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f data-report.md || exit 0
+          title="Contrôle automatique des stations"
+          number=$(gh issue list --state all --search "in:title \"$title\"" --json number,title --jq "map(select(.title==\"$title\"))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file data-report.md
+          else
+            gh issue create --title "$title" --label station --body-file data-report.md
+          fi

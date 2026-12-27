@@ -13,5 +13,8 @@
     42.35
   ],
   "verified": false,
-  "weatherAltitude": 2100
+  "weatherAltitude": 2100,
+  "linkedWith": [
+    "la-molina"
+  ]
 }
