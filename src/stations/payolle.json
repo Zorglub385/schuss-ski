@@ -3,14 +3,14 @@
   "name": "Payolle",
   "country": "FR",
   "bbox": [
-    42.88,
-    0.22,
-    42.98,
-    0.36
+    42.892,
+    0.217,
+    42.992,
+    0.357
   ],
   "center": [
-    0.29,
-    42.93
+    0.287,
+    42.942
   ],
   "verified": false,
   "weatherAltitude": 1200,

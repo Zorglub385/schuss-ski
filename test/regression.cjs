@@ -739,3 +739,51 @@ test('contrôle : la station est rapprochée du bon domaine de référence', asy
   assert.equal(found.lifts, 3)
   assert.equal(matchReference({ id: 'guzet', name: 'Guzet', center: [1.3, 42.79] }, areas), null)
 })
+
+test('pistes larges : une surface en plusieurs morceaux donne une surface, pas des tronçons', async () => {
+  const o = [1.806, 42.705]
+  const p = (e, n) => offset(o, e, n)
+  const part = (ref, pts) => ({ type: 'way', ref, role: 'outer', geometry: pts.map(([lon, lat]) => ({ lon, lat })) })
+  const sides = [[p(0, 0), p(80, 0)], [p(80, 0), p(80, 400)], [p(0, 400), p(80, 400)], [p(0, 400), p(0, 0)]]
+  const data = { fetchedAt: 1, elements: [
+    way(1, { aerialway: 'chair_lift', name: 'Local' }, baseCoords),
+    ...sides.map((c, i) => way(10 + i, {}, c)),
+    { type: 'relation', id: 9, tags: { type: 'multipolygon', 'piste:type': 'downhill', 'piste:difficulty': 'easy', name: 'Large' }, members: sides.map((c, i) => part(10 + i, c)) },
+    { type: 'relation', id: 8, tags: { type: 'site', name: 'Toute la station', site: 'piste' }, members: [{ type: 'way', ref: 10, role: '' }] },
+  ] }
+  const d = await analyzeLib.analyze(data, axStation)
+  assert.equal(d.pistes.length, 1)
+  assert.equal(d.pistes[0].name, 'Large')
+  assert.equal(d.pistes[0].areas.length, 1)
+  assert.equal(d.pistes[0].segments.length, 0)
+  assert.equal(d.pistes[0].lengthM, 0)
+})
+
+test('pistes larges : l’axe sans nom tracé dans une surface nommée prend son nom', async () => {
+  const o = [1.806, 42.705]
+  const p = (e, n) => offset(o, e, n)
+  const data = { fetchedAt: 1, elements: [
+    way(1, { aerialway: 'chair_lift', name: 'Local' }, baseCoords),
+    way(2, { 'piste:type': 'downhill', 'piste:difficulty': 'easy', area: 'yes', name: 'Large' }, [p(0, 0), p(80, 0), p(80, 600), p(0, 600), p(0, 0)]),
+    way(3, { 'piste:type': 'downhill', 'piste:difficulty': 'easy' }, [p(40, 600), p(40, 10)]),
+  ] }
+  const d = await analyzeLib.analyze(data, axStation)
+  assert.equal(d.pistes.length, 1)
+  assert.equal(d.pistes[0].name, 'Large')
+  assert.equal(d.pistes[0].segments.length, 1)
+  assert.ok(d.pistes[0].lengthM > 500)
+})
+
+test('pistes larges : la surface et le tracé d’une même piste n’en font qu’une', async () => {
+  const o = [1.806, 42.705]
+  const p = (e, n) => offset(o, e, n)
+  const data = { fetchedAt: 1, elements: [
+    way(1, { aerialway: 'chair_lift', name: 'Local' }, baseCoords),
+    way(2, { 'piste:type': 'downhill', area: 'yes', name: 'Large' }, [p(0, 0), p(80, 0), p(80, 600), p(0, 600), p(0, 0)]),
+    way(3, { 'piste:type': 'downhill', 'piste:difficulty': 'easy', name: 'Large' }, [p(40, 600), p(40, 10)]),
+  ] }
+  const d = await analyzeLib.analyze(data, axStation)
+  assert.equal(d.pistes.length, 1)
+  assert.equal(d.pistes[0].areas.length, 1)
+  assert.equal(d.pistes[0].difficulty, 'bleue')
+})

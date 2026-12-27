@@ -3,14 +3,14 @@
   "name": "Goulier",
   "country": "FR",
   "bbox": [
-    42.71,
-    1.435,
-    42.79,
-    1.545
+    42.696,
+    1.463,
+    42.776,
+    1.573
   ],
   "center": [
-    1.49,
-    42.75
+    1.518,
+    42.736
   ],
   "verified": false,
   "weatherAltitude": 1600

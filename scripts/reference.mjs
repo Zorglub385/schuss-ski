@@ -54,8 +54,18 @@ const words = (name) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase
 
 export const kmBetween = (a, b) => Math.hypot((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180), a[1] - b[1]) * 111.2
 
-/** Le domaine de référence d'une station : un nom qui se ressemble, à moins de 15 km. */
+/**
+ * Le domaine de référence d'une station : un nom qui se ressemble, à moins de 15 km.
+ * « references » dans le fichier de la station liste les domaines à additionner (ex. Astún + Candanchú).
+ */
 export function matchReference(station, areas) {
+  if (station.references) {
+    const parts = station.references.map((name) => areas.find((a) => a.name === name && kmBetween(station.center, a.center) < 20)).filter(Boolean)
+    if (parts.length !== station.references.length) return null
+    const total = (key) => parts.reduce((n, a) => n + a[key], 0)
+    const mean = (i) => parts.reduce((n, a) => n + a.center[i], 0) / parts.length
+    return { name: station.references.join(' + '), status: 'operating', open: true, center: [mean(0), mean(1)], downhillKm: total('downhillKm'), nordicKm: total('nordicKm'), lifts: total('lifts') }
+  }
   const mine = words(`${station.name} ${station.id}`)
   const scored = areas.flatMap((area) => {
     const km = kmBetween(station.center, area.center)

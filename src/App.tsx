@@ -454,8 +454,9 @@ export default function App() {
 
   // mieux vaut prévenir que laisser croire à une panne
   useEffect(() => {
-    if (domain && domain.pistes.filter((p) => p.named).length + domain.lifts.length < 3) setToast('Cette station est encore très peu cartographiée dans OpenStreetMap.')
-  }, [domain])
+    if (station.closed) setToast(station.closed)
+    else if (domain && domain.pistes.filter((p) => p.named).length + domain.lifts.length < 3) setToast('Cette station est encore très peu cartographiée dans OpenStreetMap.')
+  }, [domain, station])
 
   // lien partagé : appliqué une fois la station chargée
   useEffect(() => {
@@ -555,6 +556,7 @@ export default function App() {
   const stationSection = (
     <section className="space-y-2">
       <button onClick={() => setPanel('stations')} className="flex w-full items-center gap-2 text-left"><span className="chiffre flex-1 truncate text-2xl">{station.name}</span><span className="text-sm text-glace">Changer</span></button>
+      {station.closed && <p className="rounded-xl bg-white/10 p-3 text-sm">{station.closed}</p>}
       <button onClick={() => void prepareOffline()} disabled={offlineRunning} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-glace font-semibold text-ardoise disabled:opacity-60"><Download size={18} /> Télécharger pour le hors ligne</button>
       {offline && <p role="status" className="text-sm text-slate-300">{offline}</p>}
       {offlineRunning && <button onClick={cancelOffline} className="min-h-10 w-full rounded-xl border border-white/15 text-sm">Annuler</button>}

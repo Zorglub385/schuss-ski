@@ -3,14 +3,14 @@
   "name": "Monts d’Olmes",
   "country": "FR",
   "bbox": [
-    42.787,
-    1.735,
-    42.867,
-    1.845
+    42.796,
+    1.689,
+    42.876,
+    1.799
   ],
   "center": [
-    1.79,
-    42.827
+    1.744,
+    42.836
   ],
   "verified": false,
   "weatherAltitude": 1700

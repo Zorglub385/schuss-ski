@@ -16,6 +16,8 @@ export interface Station {
   name: string
   country: 'FR' | 'AD' | 'ES'
   expected?: { pistes?: number; lifts?: number } // chiffres officiels, pour le robot de contrôle
+  references?: string[] // noms OpenSkiMap à additionner, quand une station réunit plusieurs domaines
+  closed?: string // station fermée : message affiché à l’utilisateur
   linkedWith?: string[] // stations reliées : partager les mêmes pistes est normal
   nordic?: boolean // station de ski de fond : les pistes nordiques sont affichées
   clusterGapMeters?: number // écart maximal entre secteurs d'une même station

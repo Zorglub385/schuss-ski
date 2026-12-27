@@ -13,5 +13,9 @@
     42.55
   ],
   "verified": false,
-  "weatherAltitude": 2300
+  "weatherAltitude": 2300,
+  "references": [
+    "GrandValira",
+    "Canaro"
+  ]
 }

@@ -3,14 +3,14 @@
   "name": "Ascou-Pailhères",
   "country": "FR",
   "bbox": [
-    42.694,
-    1.893,
-    42.754,
-    1.973
+    42.697,
+    1.925,
+    42.757,
+    2.005
   ],
   "center": [
-    1.933,
-    42.724
+    1.965,
+    42.727
   ],
   "verified": false,
   "weatherAltitude": 1700

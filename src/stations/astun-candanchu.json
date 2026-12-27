@@ -13,5 +13,9 @@
     42.8
   ],
   "verified": false,
-  "weatherAltitude": 1900
+  "weatherAltitude": 1900,
+  "references": [
+    "Astun",
+    "Candanchu"
+  ]
 }

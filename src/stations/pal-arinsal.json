@@ -3,14 +3,14 @@
   "name": "Vallnord (Pal-Arinsal)",
   "country": "AD",
   "bbox": [
-    42.515,
-    1.415,
-    42.595,
-    1.525
+    42.506,
+    1.398,
+    42.586,
+    1.508
   ],
   "center": [
-    1.47,
-    42.555
+    1.453,
+    42.546
   ],
   "verified": false,
   "weatherAltitude": 2100

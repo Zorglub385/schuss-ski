@@ -102,6 +102,15 @@ function everyFew(c: LngLat[]): LngLat[] {
  * la surface (ou le court tronçon sans nom) est rattachée à la piste qu'elle prolonge.
  */
 export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
+  // une surface nommée dont la piste a aussi un tracé (étiquetée autrement) : une seule piste
+  for (const p of [...pistes]) {
+    if (!p.named || p.segments.length || !p.areas.length) continue
+    const line = pistes.find((o) => o !== p && o.segments.length && normalize(o.name) === normalize(p.name))
+    if (!line) continue
+    line.areas.push(...p.areas)
+    line.osm.push(...p.osm)
+    pistes.splice(pistes.indexOf(p), 1)
+  }
   const named = pistes.filter((p) => p.named).map((p) => ({ piste: p, points: p.segments.flatMap(everyFew) }))
   const absorbed = new Set<Piste>()
   const touched = new Set<Piste>()
@@ -136,7 +145,11 @@ export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
     for (const segment of [...p.segments]) {
       const ends = [segment[0], segment[segment.length - 1]]
       const box = boundsOf(segment)
-      const match = named.find((candidate) => {
+      // l'axe tracé à l'intérieur d'une surface nommée qui n'a pas de tracé à elle
+      const along = everyFew(segment)
+      const surface = named.find(({ piste }) => (!piste.segments.length || touched.has(piste)) && compatible(piste) &&
+        along.filter((q) => piste.areas.some((area) => isInsidePolygon(q, [...area, area[0]]))).length > along.length * 0.6)
+      const match = surface ?? named.find((candidate) => {
         const { piste, points } = candidate
         if (!compatible(piste) || !close(candidate, box)) return false
         const touching = ends.filter((e) => points.some((q) => meters(e, q) < 25)).length
@@ -259,20 +272,48 @@ export const yesNo = (v?: string) => {
   return null
 }
 
+/** Surfaces de pistes décrites par une relation : les bouts de contour sont raccordés en anneaux fermés. */
+export function areaRings(data: OsmData): { id: number; tags: Record<string, string>; c: LngLat[] }[] {
+  const near = (a: LngLat, b: LngLat) => Math.abs(a[0] - b[0]) < 2e-6 && Math.abs(a[1] - b[1]) < 2e-6
+  return data.elements.flatMap((rel) => {
+    if (rel.type !== 'relation' || rel.tags?.type !== 'multipolygon' || !rel.tags['piste:type']) return []
+    const open = (rel.members ?? [])
+      .filter((m) => m.type === 'way' && m.role !== 'inner')
+      .map((m) => (m.geometry ?? []).filter((p): p is { lat: number; lon: number } => !!p).map((p) => [p.lon, p.lat] as LngLat))
+      .filter((c) => c.length > 1)
+    const rings: LngLat[][] = []
+    while (open.length) {
+      let ring = open.pop()!
+      while (!near(ring[0], ring[ring.length - 1])) {
+        const end = ring[ring.length - 1]
+        const i = open.findIndex((c) => near(c[0], end) || near(c[c.length - 1], end))
+        if (i < 0) break
+        const [next] = open.splice(i, 1)
+        ring = ring.concat((near(next[0], end) ? next : [...next].reverse()).slice(1))
+      }
+      if (ring.length > 3 && near(ring[0], ring[ring.length - 1])) rings.push(ring)
+    }
+    // identifiant négatif : ne pas entrer en collision avec un way
+    return rings.map((c, i) => ({ id: -(rel.id * 100 + i), tags: { ...rel.tags, area: 'yes' }, c }))
+  })
+}
+
 export async function analyze(data: OsmData, station: Station): Promise<Domain> {
   const nodes = new Map<number, LngLat>()
   for (const e of data.elements) if (e.type === 'node') nodes.set(e.id, [e.lon!, e.lat!])
 
-  // étiquettes héritées des relations (pistes découpées en plusieurs ways)
+  // étiquettes héritées des relations (pistes découpées en plusieurs ways). Pas des relations « site » (elles
+  // regroupent toute la station) ni des « multipolygon », dont les membres ne sont que des bouts de contour.
   const inherited = new Map<number, Record<string, string>>()
   for (const e of data.elements)
-    if (e.type === 'relation')
+    if (e.type === 'relation' && e.tags?.type !== 'site' && e.tags?.type !== 'multipolygon')
       for (const mb of e.members ?? []) if (mb.type === 'way') inherited.set(mb.ref, e.tags ?? {})
 
   const ways = data.elements
     .filter((e) => e.type === 'way')
     .map((e) => ({ id: e.id, tags: { ...inherited.get(e.id), ...e.tags } as Record<string, string>, c: coordsOf(e, nodes) }))
     .filter((w) => w.c.length > 1)
+  ways.push(...areaRings(data))
 
   const isPiste = (t: Record<string, string>) => t['piste:type'] === 'downhill' || (!!station.nordic && t['piste:type'] === 'nordic')
   // les données préparées par le robot connaissent l'emprise réelle de la station

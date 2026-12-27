@@ -92,12 +92,13 @@ for (const station of stations) {
     r.lifts = domain.lifts.length
     ids.set(station.id, new Set(trails(data).filter((e) => !data.bbox || inside(e, data.bbox)).map((e) => e.id)))
 
-    if (!named) r.errors.push('aucune piste nommée')
+    if (station.closed) r.warnings.push('station marquée fermée dans son fichier')
+    else if (!named) r.errors.push('aucune piste nommée')
     else if (named < 5) r.warnings.push(`seulement ${named} pistes nommées`)
-    if (!domain.lifts.length && !station.nordic) r.errors.push('aucune remontée')
+    if (!domain.lifts.length && !station.nordic && !station.closed) r.errors.push('aucune remontée')
 
     const points = [...domain.lifts.map((l) => l.coords), ...domain.pistes.flatMap((p) => p.segments)].flat()
-    if (points.length) {
+    if (points.length && !matchReference(station, areas)) {
       const gap = Math.min(...points.map((p) => meters(p, station.center)))
       if (gap > 1500) r.warnings.push(`centre à ${(gap / 1000).toFixed(1)} km du domaine : vérifier « center »`)
     }
@@ -113,7 +114,7 @@ for (const station of stations) {
     if (areas.length && !ref) r.warnings.push('introuvable dans OpenSkiMap')
     if (ref) {
       r.reference = ref.name
-      if (!ref.open) r.errors.push(`« ${ref.name} » est indiquée ${ref.status} (fermée) par OpenSkiMap`)
+      if (!ref.open && !station.closed) r.errors.push(`« ${ref.name} » est indiquée ${ref.status} (fermée) par OpenSkiMap`)
       const km = domain.pistes.reduce((n, p) => n + p.lengthM, 0) / 1000
       const want = ref.downhillKm + (station.nordic ? ref.nordicKm : 0)
       if (want >= 3 && !station.linkedWith) {
@@ -123,7 +124,7 @@ for (const station of stations) {
       }
       if (ref.lifts >= 3 && !station.linkedWith && Math.abs(domain.lifts.length - ref.lifts) / ref.lifts > 0.35) r.warnings.push(`${domain.lifts.length} remontées, ${ref.lifts} selon la référence`)
       const off = kmBetween(station.center, ref.center)
-      if (off > 2.5) r.warnings.push(`centre à ${off.toFixed(1)} km de « ${ref.name} »`)
+      if (off > 2.5 && !station.references) r.warnings.push(`centre à ${off.toFixed(1)} km de « ${ref.name} »`)
     }
 
     if (!station.nordic && domain.lifts.length) {

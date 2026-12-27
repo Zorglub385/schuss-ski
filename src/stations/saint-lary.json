@@ -3,14 +3,14 @@
   "name": "Saint-Lary Pla d’Adet",
   "country": "FR",
   "bbox": [
-    42.76,
-    0.21,
-    42.87,
-    0.36
+    42.77,
+    0.177,
+    42.88,
+    0.327
   ],
   "center": [
-    0.285,
-    42.815
+    0.252,
+    42.825
   ],
   "verified": false,
   "weatherAltitude": 2100
