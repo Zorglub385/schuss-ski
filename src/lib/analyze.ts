@@ -1,5 +1,5 @@
 // Parseur OSM → objets métier, puis mesures avec Turf.js
-import { along, bearing, distance, length, lineString } from '@turf/turf'
+import { along, bearing, length, lineString } from '@turf/turf'
 import { loadElevation } from './dem'
 import { boundsOf, buildBoundary, touchesBounds, type Boundary } from './boundary'
 import { isInsidePolygon } from './geo'
@@ -37,7 +37,7 @@ export const normalize = (s: string) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 
-const meters = (a: LngLat, b: LngLat) => distance(a, b, { units: 'meters' })
+const meters = (a: LngLat, b: LngLat) => Math.hypot((b[0] - a[0]) * Math.cos(((a[1] + b[1]) * Math.PI) / 360), b[1] - a[1]) * 111_195
 const lineM = (c: LngLat[]) => (c.length > 1 ? length(lineString(c), { units: 'meters' }) : 0)
 
 function coordsOf(el: OsmElement, nodes: Map<number, LngLat>): LngLat[] {
@@ -105,6 +105,13 @@ export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
   const named = pistes.filter((p) => p.named).map((p) => ({ piste: p, points: p.segments.flatMap(everyFew) }))
   const absorbed = new Set<Piste>()
   const touched = new Set<Piste>()
+  // rectangles englobants : on ne compare que les tracés qui peuvent se toucher
+  const boxes = new Map(named.map((n) => [n, n.points.length ? boundsOf(n.points) : null]))
+  const M = 0.0004 // environ 35 m
+  const close = (n: (typeof named)[number], [s, w, nn, e]: [number, number, number, number]) => {
+    const b = boxes.get(n)
+    return !!b && b[0] <= nn + M && b[2] >= s - M && b[1] <= e + M && b[3] >= w - M
+  }
   for (const p of pistes) {
     if (p.named) continue
     const compatible = (o: Piste) => o.difficulty === p.difficulty || o.difficulty === 'inconnue' || p.difficulty === 'inconnue'
@@ -114,7 +121,10 @@ export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
       const ring = closed ? area : [...area, area[0]]
       let best: Piste | null = null
       let score = 0
-      for (const { piste, points } of named) {
+      const box = boundsOf(area)
+      for (const candidate of named) {
+        if (!close(candidate, box)) continue
+        const { piste, points } = candidate
         const inside = points.filter((q) => isInsidePolygon(q, ring)).length
         const touching = !inside && compatible(piste) && area.some((v) => points.some((q) => meters(v, q) < 20))
         const value = inside * (compatible(piste) ? 2 : 1) + (touching ? 0.5 : 0)
@@ -125,8 +135,10 @@ export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
     // tronçons : rattachés s'ils relient la même piste aux deux bouts, ou s'ils sont courts et la touchent
     for (const segment of [...p.segments]) {
       const ends = [segment[0], segment[segment.length - 1]]
-      const match = named.find(({ piste, points }) => {
-        if (!compatible(piste)) return false
+      const box = boundsOf(segment)
+      const match = named.find((candidate) => {
+        const { piste, points } = candidate
+        if (!compatible(piste) || !close(candidate, box)) return false
         const touching = ends.filter((e) => points.some((q) => meters(e, q) < 25)).length
         return touching === 2 || (touching === 1 && lineM(segment) < 250)
       })
