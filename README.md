@@ -4,7 +4,7 @@
 
 # Schuss
 
-**Le GPS des pistes des Pyrénées.** Gratuit, sans compte, sans store, et même sans réseau.
+**Le GPS des pistes des Pyrénées.** Gratuit, sans compte, sans store, sans pub, et même sans réseau.
 
 ### [➜ schuss-ski.vercel.app](https://schuss-ski.vercel.app)
 
