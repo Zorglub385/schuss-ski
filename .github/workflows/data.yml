@@ -1,0 +1,38 @@
+name: Données des stations
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # chaque lundi
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/fetch-data.mjs', 'src/stations/*.json', '.github/workflows/data.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/fetch-data.mjs
+      - name: Publier les données
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Données OpenStreetMap à jour"
+          git pull --rebase
+          git push
