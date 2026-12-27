@@ -1,0 +1,1055 @@
+{
+ "fetchedAt": 1798403082592,
+ "areas": [
+  {
+   "name": "Aramón Cerler",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.55534,
+    42.56067
+   ],
+   "downhillKm": 65.1,
+   "nordicKm": 0,
+   "lifts": 21
+  },
+  {
+   "name": "Artouste",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.38735,
+    42.89768
+   ],
+   "downhillKm": 7.9,
+   "nordicKm": 0,
+   "lifts": 8
+  },
+  {
+   "name": "Ascou",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.96524,
+    42.72737
+   ],
+   "downhillKm": 12.1,
+   "nordicKm": 0,
+   "lifts": 7
+  },
+  {
+   "name": "Astun",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.4978,
+    42.80433
+   ],
+   "downhillKm": 34.7,
+   "nordicKm": 0,
+   "lifts": 17
+  },
+  {
+   "name": "Ax 3 Domaines",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.83972,
+    42.72027
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "Ax 3 Domaines",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.80243,
+    42.67662
+   ],
+   "downhillKm": 50.8,
+   "nordicKm": 0,
+   "lifts": 24
+  },
+  {
+   "name": "Boí Taüll",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.87484,
+    42.47297
+   ],
+   "downhillKm": 35.9,
+   "nordicKm": 0,
+   "lifts": 9
+  },
+  {
+   "name": "Bourg d'Oueil",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.49408,
+    42.85766
+   ],
+   "downhillKm": 2.4,
+   "nordicKm": 0,
+   "lifts": 3
+  },
+  {
+   "name": "Camurac",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.92254,
+    42.77414
+   ],
+   "downhillKm": 6.3,
+   "nordicKm": 0,
+   "lifts": 5
+  },
+  {
+   "name": "Canaro",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.66055,
+    42.57915
+   ],
+   "downhillKm": 27.2,
+   "nordicKm": 0,
+   "lifts": 24
+  },
+  {
+   "name": "Candanchu",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.54252,
+    42.77864
+   ],
+   "downhillKm": 32.9,
+   "nordicKm": 0,
+   "lifts": 24
+  },
+  {
+   "name": "Cauterets Cirque du Lys",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.16354,
+    42.8826
+   ],
+   "downhillKm": 25.1,
+   "nordicKm": 0,
+   "lifts": 9
+  },
+  {
+   "name": "Cauterets Pont d'Espagne",
+   "status": "operating",
+   "activities": [
+    "downhill",
+    "nordic"
+   ],
+   "center": [
+    -0.15948,
+    42.84724
+   ],
+   "downhillKm": 2.8,
+   "nordicKm": 10.7,
+   "lifts": 4
+  },
+  {
+   "name": "Col de Port",
+   "status": "abandoned",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.45257,
+    42.89884
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "Espace Cambre d'Aze",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.11362,
+    42.47332
+   ],
+   "downhillKm": 25.4,
+   "nordicKm": 0,
+   "lifts": 15
+  },
+  {
+   "name": "Espace Nordique du Val d'Azun",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    -0.23029,
+    42.98446
+   ],
+   "downhillKm": 0,
+   "nordicKm": 27.7,
+   "lifts": 1
+  },
+  {
+   "name": "Espot",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.0819,
+    42.54903
+   ],
+   "downhillKm": 20,
+   "nordicKm": 0,
+   "lifts": 6
+  },
+  {
+   "name": "Estació d'Esquí Baqueira-Beret",
+   "status": "operating",
+   "activities": [
+    "downhill",
+    "nordic"
+   ],
+   "center": [
+    0.9664,
+    42.70487
+   ],
+   "downhillKm": 154.5,
+   "nordicKm": 4.9,
+   "lifts": 36
+  },
+  {
+   "name": "Estació d'esquí de Llessuí",
+   "status": "abandoned",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.03712,
+    42.44535
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 6
+  },
+  {
+   "name": "Estació d'esquí de Port-Ainé",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.21221,
+    42.41922
+   ],
+   "downhillKm": 21.9,
+   "nordicKm": 0,
+   "lifts": 8
+  },
+  {
+   "name": "Estació d'esquí i muntanya Vallter 2000",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.25473,
+    42.4251
+   ],
+   "downhillKm": 14.3,
+   "nordicKm": 0,
+   "lifts": 9
+  },
+  {
+   "name": "Estació d'esquí nòrdic Tuixent - La Vansa",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    1.52494,
+    42.20409
+   ],
+   "downhillKm": 0,
+   "nordicKm": 20,
+   "lifts": 0
+  },
+  {
+   "name": "Estació d'esquí Port del Comte",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.54709,
+    42.18021
+   ],
+   "downhillKm": 26.7,
+   "nordicKm": 0,
+   "lifts": 13
+  },
+  {
+   "name": "Estació de muntanya Vall de Núria",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.15769,
+    42.39643
+   ],
+   "downhillKm": 6.5,
+   "nordicKm": 0,
+   "lifts": 7
+  },
+  {
+   "name": "Étang de Lers",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    1.38394,
+    42.80625
+   ],
+   "downhillKm": 0,
+   "nordicKm": 9.2,
+   "lifts": 0
+  },
+  {
+   "name": "Font-Romeu Pyrénées 2000, Font-Romeu",
+   "status": "operating",
+   "activities": [
+    "downhill",
+    "nordic"
+   ],
+   "center": [
+    2.03614,
+    42.53068
+   ],
+   "downhillKm": 35.9,
+   "nordicKm": 16.9,
+   "lifts": 25
+  },
+  {
+   "name": "Formigal",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.40679,
+    42.77445
+   ],
+   "downhillKm": 104.3,
+   "nordicKm": 0,
+   "lifts": 25
+  },
+  {
+   "name": "Formiguères",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.05329,
+    42.62534
+   ],
+   "downhillKm": 17.5,
+   "nordicKm": 0,
+   "lifts": 7
+  },
+  {
+   "name": "Gavarnie-Gèdre",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.03849,
+    42.72378
+   ],
+   "downhillKm": 20.8,
+   "nordicKm": 0,
+   "lifts": 8
+  },
+  {
+   "name": "Goulier-Neige",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.5185,
+    42.73632
+   ],
+   "downhillKm": 4.8,
+   "nordicKm": 0,
+   "lifts": 5
+  },
+  {
+   "name": "Gourette",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.33642,
+    42.94609
+   ],
+   "downhillKm": 29.5,
+   "nordicKm": 0,
+   "lifts": 12
+  },
+  {
+   "name": "Grand Tourmalet",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.13545,
+    42.90394
+   ],
+   "downhillKm": 54.2,
+   "nordicKm": 0,
+   "lifts": 29
+  },
+  {
+   "name": "GrandValira",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.66927,
+    42.54956
+   ],
+   "downhillKm": 136,
+   "nordicKm": 0,
+   "lifts": 53
+  },
+  {
+   "name": "Guzet-Neige",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.30744,
+    42.77
+   ],
+   "downhillKm": 27.7,
+   "nordicKm": 0,
+   "lifts": 14
+  },
+  {
+   "name": "Hautacam",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.00081,
+    42.9709
+   ],
+   "downhillKm": 9.6,
+   "nordicKm": 0,
+   "lifts": 7
+  },
+  {
+   "name": "Iraty",
+   "status": "abandoned",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    -1.03503,
+    43.03671
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "La Contienda, La Contiendako eski pistak",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    -0.76391,
+    42.96419
+   ],
+   "downhillKm": 0,
+   "nordicKm": 3.8,
+   "lifts": 0
+  },
+  {
+   "name": "La Molina",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.937,
+    42.3228
+   ],
+   "downhillKm": 49,
+   "nordicKm": 0,
+   "lifts": 17
+  },
+  {
+   "name": "La Pierre Saint-Martin, San Martingo Harria",
+   "status": "operating",
+   "activities": [
+    "downhill",
+    "nordic"
+   ],
+   "center": [
+    -0.74182,
+    42.97636
+   ],
+   "downhillKm": 25.4,
+   "nordicKm": 7,
+   "lifts": 13
+  },
+  {
+   "name": "La Quillane",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.10796,
+    42.54022
+   ],
+   "downhillKm": 3,
+   "nordicKm": 0,
+   "lifts": 3
+  },
+  {
+   "name": "La Rabassa",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    1.51963,
+    42.43571
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "La Tuca",
+   "status": "disused",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.80938,
+    42.6799
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 8
+  },
+  {
+   "name": "Larra-Belagua",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    -0.79986,
+    42.955
+   ],
+   "downhillKm": 0,
+   "nordicKm": 7.7,
+   "lifts": 0
+  },
+  {
+   "name": "Le Chioula",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    1.86417,
+    42.75377
+   ],
+   "downhillKm": 0,
+   "nordicKm": 18.3,
+   "lifts": 0
+  },
+  {
+   "name": "Le Mourtis",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.77076,
+    42.90729
+   ],
+   "downhillKm": 13.2,
+   "nordicKm": 0,
+   "lifts": 10
+  },
+  {
+   "name": "Le Somport",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    -0.54039,
+    42.794
+   ],
+   "downhillKm": 0,
+   "nordicKm": 11.7,
+   "lifts": 0
+  },
+  {
+   "name": "Les Angles",
+   "status": "operating",
+   "activities": [
+    "downhill",
+    "nordic"
+   ],
+   "center": [
+    2.07418,
+    42.57736
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "Les Angles, Els Angles",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.05254,
+    42.57326
+   ],
+   "downhillKm": 35,
+   "nordicKm": 0,
+   "lifts": 21
+  },
+  {
+   "name": "Les Monts d'Olmes",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.74405,
+    42.83604
+   ],
+   "downhillKm": 15.9,
+   "nordicKm": 0,
+   "lifts": 12
+  },
+  {
+   "name": "Llanos del Hospital",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    0.61186,
+    42.68449
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "Luz-Ardiden",
+   "status": "operating",
+   "activities": [
+    "downhill",
+    "nordic"
+   ],
+   "center": [
+    -0.06987,
+    42.88415
+   ],
+   "downhillKm": 24.7,
+   "nordicKm": 3.1,
+   "lifts": 8
+  },
+  {
+   "name": "Masella",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.90229,
+    42.33607
+   ],
+   "downhillKm": 51.8,
+   "nordicKm": 0,
+   "lifts": 18
+  },
+  {
+   "name": "Mijanès-Donezan",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.0118,
+    42.7239
+   ],
+   "downhillKm": 10,
+   "nordicKm": 0,
+   "lifts": 5
+  },
+  {
+   "name": "Mosset - Col de Jau",
+   "status": "disused",
+   "activities": [],
+   "center": [
+    2.25719,
+    42.67528
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 1
+  },
+  {
+   "name": "Nistos",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    0.45451,
+    42.94261
+   ],
+   "downhillKm": 0,
+   "nordicKm": 13.4,
+   "lifts": 0
+  },
+  {
+   "name": "Ordino-Arcalis",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.48897,
+    42.62832
+   ],
+   "downhillKm": 26.6,
+   "nordicKm": 0,
+   "lifts": 11
+  },
+  {
+   "name": "Pal-Arinsal",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.45333,
+    42.54575
+   ],
+   "downhillKm": 39.2,
+   "nordicKm": 0,
+   "lifts": 31
+  },
+  {
+   "name": "Panticosa",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    -0.27096,
+    42.70151
+   ],
+   "downhillKm": 18.6,
+   "nordicKm": 0,
+   "lifts": 15
+  },
+  {
+   "name": "Payolle",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.28705,
+    42.94152
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "Peyragudes",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.45587,
+    42.78013
+   ],
+   "downhillKm": 43.6,
+   "nordicKm": 0,
+   "lifts": 23
+  },
+  {
+   "name": "Piau-Engaly",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.15708,
+    42.7771
+   ],
+   "downhillKm": 32.1,
+   "nordicKm": 0,
+   "lifts": 8
+  },
+  {
+   "name": "Plateau de Beille",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    1.70174,
+    42.7162
+   ],
+   "downhillKm": 0,
+   "nordicKm": 35.5,
+   "lifts": 0
+  },
+  {
+   "name": "Porté-Puymorens",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.80057,
+    42.55086
+   ],
+   "downhillKm": 26.4,
+   "nordicKm": 0,
+   "lifts": 9
+  },
+  {
+   "name": "Prats de Mollo - Les Fourquets",
+   "status": "disused",
+   "activities": [],
+   "center": [
+    2.39287,
+    42.42913
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 2
+  },
+  {
+   "name": "Puigmal 2900",
+   "status": "disused",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.06744,
+    42.39215
+   ],
+   "downhillKm": 2.5,
+   "nordicKm": 0,
+   "lifts": 11
+  },
+  {
+   "name": "Puyvalador Rieutort",
+   "status": "disused",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    2.07049,
+    42.65083
+   ],
+   "downhillKm": 1.9,
+   "nordicKm": 0,
+   "lifts": 10
+  },
+  {
+   "name": "Rasos de Peguera",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.7653,
+    42.14254
+   ],
+   "downhillKm": 5.8,
+   "nordicKm": 0,
+   "lifts": 5
+  },
+  {
+   "name": "Saint Lary-Soulan",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.32361,
+    42.81694
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  },
+  {
+   "name": "Saint-Lary",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.25219,
+    42.82509
+   ],
+   "downhillKm": 72.1,
+   "nordicKm": 0,
+   "lifts": 27
+  },
+  {
+   "name": "Station Nordique du Col de la Llose",
+   "status": "operating",
+   "activities": [
+    "nordic"
+   ],
+   "center": [
+    2.13971,
+    42.55046
+   ],
+   "downhillKm": 0,
+   "nordicKm": 22.7,
+   "lifts": 0
+  },
+  {
+   "name": "Superbagnères",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.56259,
+    42.76581
+   ],
+   "downhillKm": 30.1,
+   "nordicKm": 0,
+   "lifts": 14
+  },
+  {
+   "name": "Tavascan",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    1.21326,
+    42.67163
+   ],
+   "downhillKm": 4.2,
+   "nordicKm": 0,
+   "lifts": 3
+  },
+  {
+   "name": "Val-Louron",
+   "status": "operating",
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.38383,
+    42.78475
+   ],
+   "downhillKm": 15.9,
+   "nordicKm": 0,
+   "lifts": 10
+  },
+  {
+   "name": "Vall Fosca",
+   "status": "abandoned",
+   "activities": [],
+   "center": [
+    0.95001,
+    42.45679
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 5
+  },
+  {
+   "name": "Vall Fosca",
+   "status": null,
+   "activities": [
+    "downhill"
+   ],
+   "center": [
+    0.96431,
+    42.44489
+   ],
+   "downhillKm": 0,
+   "nordicKm": 0,
+   "lifts": 0
+  }
+ ]
+}
