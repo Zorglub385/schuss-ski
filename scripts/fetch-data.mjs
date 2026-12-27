@@ -21,13 +21,13 @@ const { query } = loadTs(path.join(root, 'src/lib/overpass.ts'))
 const { mainCluster } = loadTs(path.join(root, 'src/lib/cluster.ts'))
 const { boundsOf, expandBounds } = loadTs(path.join(root, 'src/lib/boundary.ts'))
 
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
 async function overpass(q) {
   let last
   for (let attempt = 0; attempt < 6; attempt++) {
-    if (attempt) await sleep(15_000 * attempt)
+    if (attempt) await sleep(20_000 * attempt)
     try {
       const response = await fetch(SERVERS[attempt % SERVERS.length], {
         method: 'POST',
@@ -52,7 +52,7 @@ async function footprint(station) {
   const [lon, lat] = station.center
   const box = [lat - 0.09, lon - 0.13, lat + 0.09, lon + 0.13].join(',')
   const types = station.nordic ? 'downhill|nordic' : 'downhill'
-  const elements = await overpass(`[out:json][timeout:120];(way["piste:type"~"^(${types})$"](${box});relation["piste:type"~"^(${types})$"](${box});way["aerialway"]["aerialway"!~"^(station|pylon|goods|zip_line)$"](${box}););out tags geom;`)
+  const elements = await overpass(`[out:json][timeout:120];(way["piste:type"~"^(${types})$"](${box});relation["piste:type"~"^(${types})$"](${box});way["aerialway"]["aerialway"!~"^(station|pylon|goods|zip_line)$"](${box}););out body geom;`)
   const shapes = elements.flatMap((el) => linesOf(el).map((line) => ({ line, lift: !!el.tags?.aerialway })))
   const keep = mainCluster(shapes.map((s) => s.line), station.center, station.clusterGapMeters)
   const kept = shapes.filter((_, i) => keep[i])
@@ -65,6 +65,7 @@ const point = (p) => p && { lat: round(p.lat), lon: round(p.lon) }
 const slim = (el) => {
   const out = { ...el }
   delete out.bounds
+  if (out.geometry) delete out.nodes // la géométrie suffit
   if (out.lat !== undefined) { out.lat = round(out.lat); out.lon = round(out.lon) }
   if (out.geometry) out.geometry = out.geometry.map(point)
   if (out.members) out.members = out.members.map((m) => ({ ...m, geometry: m.geometry?.map(point) }))
@@ -79,9 +80,13 @@ const only = process.argv.slice(2)
 const stations = fs.readdirSync(path.join(root, 'src/stations')).filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(fs.readFileSync(path.join(root, 'src/stations', f), 'utf8')))
   .filter((s) => !only.length || only.includes(s.id))
+  // les stations sans données d'abord ; celles déjà faites aujourd'hui sont sautées (relance après des échecs)
+  .sort((a, b) => Number(!!index[a.id]?.date) - Number(!!index[b.id]?.date))
+const today = new Date().toISOString().slice(0, 10)
 
 let failures = 0
 for (const station of stations) {
+  if (!only.length && index[station.id]?.date === today && !index[station.id].error) continue
   try {
     const found = await footprint(station)
     if (!found) {
@@ -93,7 +98,8 @@ for (const station of stations) {
     await sleep(3000)
     const elements = await overpass(query(expandBounds(found.bbox, 1500), station.nordic).replace('timeout:90', 'timeout:150'))
     const bbox = found.bbox.map(round)
-    const data = { fetchedAt: Date.now(), bbox, elements: elements.map(slim) }
+    const data = { fetchedAt: Date.now(), bbox, // les sommets sans étiquette doublent la géométrie des chemins
+    elements: elements.filter((el) => el.type !== 'node' || el.tags).map(slim) }
     const text = JSON.stringify(data)
     fs.writeFileSync(path.join(dir, `${station.id}.json`), text)
     index[station.id] = { pistes: found.pistes, lifts: found.lifts, ignored: found.ignored, bbox, kb: Math.round(text.length / 1024), date: new Date().toISOString().slice(0, 10) }

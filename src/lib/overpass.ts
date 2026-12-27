@@ -48,7 +48,7 @@ export function clipToBoundary(data: OsmData, polygon: LngLat[]): OsmData {
 
 export const query = ([s, w, n, e]: number[], nordic = false) => `[out:json][timeout:90];
 (
-${nordic ? `  way["piste:type"="nordic"](${s},${w},${n},${e});\n` : ''}  way["piste:type"="downhill"](${s},${w},${n},${e});
+${nordic ? `  way["piste:type"="nordic"](${s},${w},${n},${e});\n  relation["piste:type"="nordic"](${s},${w},${n},${e});\n` : ''}  way["piste:type"="downhill"](${s},${w},${n},${e});
   relation["piste:type"="downhill"](${s},${w},${n},${e});
   way["piste:type"="connection"](${s},${w},${n},${e});
   way["aerialway"](${s},${w},${n},${e});
