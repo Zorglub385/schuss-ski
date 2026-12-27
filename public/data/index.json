@@ -15,14 +15,15 @@
  "ascou": {
   "pistes": 22,
   "lifts": 7,
-  "ignored": 131,
+  "ignored": 84,
   "bbox": [
    42.722277,
    1.953072,
    42.733045,
    1.985141
   ],
-  "kb": 133
+  "kb": 133,
+  "date": "2026-12-27"
  },
  "astun-candanchu": {
   "pistes": 141,
@@ -203,7 +204,8 @@
    42.739711,
    1.523156
   ],
-  "kb": 132
+  "kb": 132,
+  "date": "2026-12-27"
  },
  "gourette": {
   "pistes": 76,
@@ -336,16 +338,17 @@
   "date": "2026-12-27"
  },
  "monts-dolmes": {
-  "pistes": 39,
+  "pistes": 104,
   "lifts": 12,
-  "ignored": 7,
+  "ignored": 2,
   "bbox": [
    42.828305,
-   1.734084,
-   42.845035,
-   1.752263
+   1.733863,
+   42.845474,
+   1.752466
   ],
-  "kb": 366
+  "kb": 368,
+  "date": "2026-12-27"
  },
  "ordino-arcalis": {
   "pistes": 29,
@@ -363,14 +366,15 @@
  "pal-arinsal": {
   "pistes": 68,
   "lifts": 31,
-  "ignored": 42,
+  "ignored": 41,
   "bbox": [
    42.52629,
    1.444479,
    42.578415,
    1.513858
   ],
-  "kb": 1310
+  "kb": 1310,
+  "date": "2026-12-27"
  },
  "peyragudes": {
   "pistes": 91,
@@ -440,14 +444,15 @@
  "saint-lary": {
   "pistes": 143,
   "lifts": 27,
-  "ignored": 115,
+  "ignored": 199,
   "bbox": [
    42.81109,
    0.205481,
    42.851174,
    0.320015
   ],
-  "kb": 1188
+  "kb": 1188,
+  "date": "2026-12-27"
  },
  "superbagneres": {
   "pistes": 70,
@@ -504,26 +509,28 @@
  "nistos": {
   "pistes": 44,
   "lifts": 0,
-  "ignored": 0,
+  "ignored": 15,
   "bbox": [
    42.933533,
    0.436519,
    42.953205,
    0.47033
   ],
-  "kb": 217
+  "kb": 217,
+  "date": "2026-12-27"
  },
  "payolle": {
   "pistes": 0,
   "lifts": 1,
-  "ignored": 85,
+  "ignored": 66,
   "bbox": [
    42.94126,
    0.285853,
    42.941737,
    0.288524
   ],
-  "kb": 133
+  "kb": 133,
+  "date": "2026-12-27"
  },
  "plateau-de-beille": {
   "pistes": 156,
