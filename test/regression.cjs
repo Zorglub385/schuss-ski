@@ -720,3 +720,10 @@ test('pistes larges : la surface et le court tronçon sans nom rejoignent la pis
   assert.equal(named.areas.length, 1)
   assert.equal(named.segments.length, 2)
 })
+
+test('stations voisines : une petite station n’est pas avalée par le gros domaine d’à côté', () => {
+  const center = [0.39, 42.79]
+  const at = (e, n) => offset(center, e, n)
+  const shapes = [[at(0, 0), at(0, 900)], [at(2000, 0), at(7000, 0)], [at(2000, 100), at(7000, 3000)]]
+  assert.deepEqual(clusterLib.mainCluster(shapes, center), [true, false, false])
+})

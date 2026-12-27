@@ -27,9 +27,8 @@ export default defineConfig({
           { name: 'Urgence (SOS)', url: './?v=sos' },
         ],
         screenshots: [
-          { src: 'captures/carte.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'La carte du domaine' },
-          { src: 'captures/itineraire.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'Itinéraire à ski' },
-          { src: 'captures/ordinateur.png', sizes: '1366x800', type: 'image/png', form_factor: 'wide', label: 'Sur ordinateur' },
+          { src: 'captures/carte.png', sizes: '1170x2532', type: 'image/png', form_factor: 'narrow', label: 'La carte du domaine' },
+          { src: 'captures/itineraire.png', sizes: '1170x2532', type: 'image/png', form_factor: 'narrow', label: 'Itinéraire à ski' },
         ],
         lang: 'fr',
         display: 'standalone',

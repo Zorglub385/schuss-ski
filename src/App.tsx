@@ -452,6 +452,11 @@ export default function App() {
     else clearRoute()
   }, [from, to, travel, level, graph])
 
+  // mieux vaut prévenir que laisser croire à une panne
+  useEffect(() => {
+    if (domain && domain.pistes.filter((p) => p.named).length + domain.lifts.length < 3) setToast('Cette station est encore très peu cartographiée dans OpenStreetMap.')
+  }, [domain])
+
   // lien partagé : appliqué une fois la station chargée
   useEffect(() => {
     const link = shared.current

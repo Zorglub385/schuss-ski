@@ -10,6 +10,7 @@
 
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-38bdf8)](LICENSE)
 [![Données des stations](https://github.com/Zorglub385/schuss-ski/actions/workflows/data.yml/badge.svg)](https://github.com/Zorglub385/schuss-ski/actions/workflows/data.yml)
+[![Tests](https://github.com/Zorglub385/schuss-ski/actions/workflows/ci.yml/badge.svg)](https://github.com/Zorglub385/schuss-ski/actions/workflows/ci.yml)
 ![PWA](https://img.shields.io/badge/PWA-installable-0f172a)
 
 <img src="public/captures/carte.png" width="240" alt="Carte du domaine"> <img src="public/captures/itineraire.png" width="240" alt="Itinéraire à ski">

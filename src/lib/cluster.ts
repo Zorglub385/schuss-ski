@@ -47,6 +47,8 @@ export function mainCluster(shapes: LngLat[][], center: LngLat, gap = CLUSTER_GA
     groups.set(find(i), g)
   })
   const near = [...groups].filter(([, g]) => g.distance <= NEAR_CENTER_M)
-  const best = near.length ? near.sort((a, b) => b[1].size - a[1].size)[0][0] : [...groups].sort((a, b) => a[1].distance - b[1].distance)[0][0]
+  // un domaine plus gros mais plus loin du centre ne doit pas avaler une petite station voisine
+  const score = (g: { size: number; distance: number }) => g.size / (1 + g.distance / 500) ** 2
+  const best = near.length ? near.sort((a, b) => score(b[1]) - score(a[1]))[0][0] : [...groups].sort((a, b) => a[1].distance - b[1].distance)[0][0]
   return shapes.map((_, i) => find(i) === best)
 }
