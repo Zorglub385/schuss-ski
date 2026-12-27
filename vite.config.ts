@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // adresse publique, nécessaire aux aperçus de liens (WhatsApp, etc.)
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
-const SITE_URL = process.env.SITE_URL ?? (host ? `https://${host}` : '')
+const SITE_URL = process.env.SITE_URL ?? (host ? `https://${host}` : 'https://schuss-ski.vercel.app')
 
 export default defineConfig({
   base: './',
@@ -17,9 +17,20 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Slope UI — domaines skiables',
-        short_name: 'Slope UI',
-        description: 'Cartographie, informations en direct et audit des domaines skiables',
+        id: './',
+        name: 'Schuss — le GPS des pistes',
+        short_name: 'Schuss',
+        description: 'Itinéraires à ski, pistes et remontées des stations des Pyrénées, même sans réseau.',
+        categories: ['navigation', 'sports', 'travel'],
+        shortcuts: [
+          { name: 'Itinéraire', url: './?v=route' },
+          { name: 'Urgence (SOS)', url: './?v=sos' },
+        ],
+        screenshots: [
+          { src: 'captures/carte.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'La carte du domaine' },
+          { src: 'captures/itineraire.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'Itinéraire à ski' },
+          { src: 'captures/ordinateur.png', sizes: '1366x800', type: 'image/png', form_factor: 'wide', label: 'Sur ordinateur' },
+        ],
         lang: 'fr',
         display: 'standalone',
         orientation: 'any',
@@ -28,7 +39,7 @@ export default defineConfig({
         start_url: './',
         scope: './',
         icons: [
-          { src: 'slope-ui.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: 'schuss.svg', sizes: 'any', type: 'image/svg+xml' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
@@ -36,7 +47,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,woff2}'],
-        globIgnores: ['og.png'],
+        globIgnores: ['og.png', 'captures/**', 'data/**'],
         maximumFileSizeToCacheInBytes: 4_000_000,
         clientsClaim: true,
         runtimeCaching: [

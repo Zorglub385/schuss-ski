@@ -31,8 +31,14 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .maplibregl-ctrl-bottom-left { bottom: var(--barre); }
 @media (min-width: 1024px) {
-  .sheet, .sheet-peek, .sheet-full { right: auto; width: 26rem; top: 4.5rem; bottom: var(--barre); height: auto; border-radius: 0; border-top: 0; background: var(--color-ardoise); }
+  .sheet, .sheet-peek, .sheet-full { right: auto; width: 26rem; top: 4.75rem; bottom: var(--barre); height: auto; border-radius: 0; border-top: 0; background: var(--color-ardoise); }
   .barre { right: auto; width: 26rem; }
   .maplibregl-ctrl-bottom-left { bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+html.grand-texte { font-size: 18.5px; }
+html.eco *, html.eco *::before { animation: none !important; transition: none !important; }
+html.eco .verre, html.eco .sheet { backdrop-filter: none; background: var(--color-ardoise); }
+.apparait { animation: apparait 0.18s ease-out; }
+@keyframes apparait { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .apparait { animation: none; } }

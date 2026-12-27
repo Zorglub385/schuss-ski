@@ -1,0 +1,10 @@
+name: ⛷️ Erreur sur une station
+description: Piste manquante, mauvais tracé, station incomplète
+labels: [station]
+body:
+  - type: input
+    attributes: { label: Station }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Qu'est-ce qui manque ou ne va pas ?, description: Nom de la piste ou de la remontée, et capture d'écran si possible. }
+    validations: { required: true }

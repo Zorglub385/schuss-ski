@@ -442,6 +442,7 @@ test('hors ligne : paquet limité aux données essentielles, sans téléchargeme
   assert.match(appSource, /shellSha256/)
   assert.match(appSource, /currentInventory\?\.sha256/)
   assert.match(appSource, /tuiles non consultées/)
+  assert.doesNotMatch(appSource, /\bconfirm\(|\balert\(|type="file"/)
   assert.doesNotMatch(appSource, /for \(let z = from; z <= to; z\+\+\)/)
   assert.doesNotMatch(appSource, /tileCache\.put/)
   assert.match(viteSource, /cacheName: 'tuiles'/)

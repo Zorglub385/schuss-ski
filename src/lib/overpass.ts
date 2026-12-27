@@ -17,6 +17,7 @@ export interface OsmData {
   elements: OsmElement[]
   fetchedAt: number
   boundary?: LngLat[] // limite figée d'un paquet hors ligne
+  bbox?: [number, number, number, number] // emprise calculée par le robot
 }
 
 const SERVERS = [
@@ -134,8 +135,8 @@ export async function scan(bbox: number[], options: ScanOptions = {}): Promise<O
   throw new Error(`OpenStreetMap ne répond pas pour le moment (${last}).`)
 }
 
-const DB_NAME = 'slope-ui'
-const LEGACY_DB_NAME = 'pisteaudit' // nom avant le renommage en Slope UI
+const DB_NAME = 'schuss'
+const LEGACY_DB_NAME = 'slope-ui' // nom avant le renommage en Schuss
 const STORES = ['osm', 'meta'] as const
 
 function open(name: string): Promise<IDBDatabase> {
@@ -146,7 +147,7 @@ function open(name: string): Promise<IDBDatabase> {
     }
     r.onsuccess = () => ok(r.result)
     r.onerror = () => ko(r.error)
-    r.onblocked = () => ko(new Error('La base locale est bloquée par un autre onglet. Fermez les autres onglets Slope UI puis réessayez.'))
+    r.onblocked = () => ko(new Error('La base locale est bloquée par un autre onglet. Fermez les autres onglets Schuss puis réessayez.'))
   })
 }
 

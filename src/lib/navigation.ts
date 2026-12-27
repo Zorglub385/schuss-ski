@@ -245,7 +245,7 @@ export function locateUser(): Promise<LngLat> {
       if (accuracy > 150) return reject(new Error(`Position GPS trop imprécise (±${Math.round(accuracy)} m). Attendez une meilleure précision avant de calculer un itinéraire.`))
       resolve([longitude, latitude])
     },
-    (e) => reject(new Error(e.code === 1 ? 'Autorisez la localisation dans les réglages du navigateur.' : e.code === 2 ? 'Position introuvable. Vérifiez le GPS.' : 'La localisation a expiré. Réessayez.')),
+    (e) => reject(new Error(e.code === 1 ? 'La localisation est bloquée. Autorisez-la pour Schuss dans les réglages de votre téléphone.' : e.code === 2 ? 'Position introuvable. Vérifiez le GPS.' : 'La localisation a expiré. Réessayez.')),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
   ))
 }

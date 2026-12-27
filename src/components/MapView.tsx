@@ -371,9 +371,12 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
   const fit = (coords: LngLat[], bearing?: number, maxZoom = 15, flat = false) => {
     if (!coords.length) return
     const m = map.current!
-    if (coords.length === 1) { m.easeTo({ center: coords[0], zoom: maxZoom, bearing: bearing ?? m.getBearing(), pitch: latest.current.is3d ? 58 : 0, padding: latest.current.padding(), duration: 900 }); return }
+    // MapLibre garde le « padding » d'un déplacement : on le remet à zéro pour ne pas l'additionner au suivant
+    m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 })
+    const room = latest.current.padding()
+    if (coords.length === 1) { m.easeTo({ center: coords[0], zoom: maxZoom, bearing: bearing ?? m.getBearing(), pitch: latest.current.is3d ? 58 : 0, offset: [(room.left - room.right) / 2, (room.top - room.bottom) / 2], duration: 900 }); return }
     const b = coords.reduce((acc, c) => acc.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]))
-    const cam = m.cameraForBounds(b, { padding: latest.current.padding(), bearing: bearing ?? m.getBearing(), maxZoom })
+    const cam = m.cameraForBounds(b, { padding: room, bearing: bearing ?? m.getBearing(), maxZoom })
     // un itinéraire se lit à plat : le relief fausserait le cadrage
     if (cam) m.easeTo({ ...cam, pitch: latest.current.is3d && !flat ? 58 : 0, duration: 1100 })
   }

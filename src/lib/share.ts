@@ -27,11 +27,3 @@ export function parseLink(search: string): SharedLink {
   const station = q.get('s') ?? undefined
   return { station: station && /^[a-z0-9-]+$/.test(station) ? station : undefined, pin: decode(q.get('p')), from: decode(q.get('de')), to: decode(q.get('a')) }
 }
-
-/** Menu de partage du téléphone, sinon copie dans le presse-papiers. Renvoie le message à afficher. */
-export async function shareLink(url: string, title: string): Promise<string> {
-  if (navigator.share) {
-    try { await navigator.share({ title, url }); return '' } catch (e) { if ((e as Error).name === 'AbortError') return '' }
-  }
-  try { await navigator.clipboard.writeText(url); return 'Lien copié.' } catch { return `Copiez ce lien : ${url}` }
-}

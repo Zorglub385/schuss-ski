@@ -1,0 +1,7 @@
+name: ❓ Question
+description: Vous ne savez pas comment faire quelque chose
+labels: [question]
+body:
+  - type: textarea
+    attributes: { label: Votre question }
+    validations: { required: true }

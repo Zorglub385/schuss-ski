@@ -1,0 +1,7 @@
+name: 💡 Idée
+description: Proposer une amélioration
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: De quoi avez-vous besoin sur les pistes ? }
+    validations: { required: true }

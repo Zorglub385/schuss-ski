@@ -1,16 +1,41 @@
-# Slope UI
+<div align="center">
 
-Le GPS des pistes des Pyrénées : carte 3D, itinéraires à ski et à pied, partage de positions et mode hors ligne, dans une application web installable (PWA).
+<img src="public/schuss.svg" width="96" alt="">
 
-## Fonctions
+# Schuss
 
-- **43 stations** françaises, andorranes et espagnoles, avec recherche, favoris et tri par distance.
-- **Itinéraires** entre deux lieux quelconques (piste, remontée, service, point touché sur la carte, position GPS), avec les moments où déchausser.
-- **Partage** d'un point, d'une position, d'un itinéraire ou d'une station par lien.
-- **Hors ligne** : téléchargement par station et gestionnaire des données enregistrées.
-- Audit du domaine, pentes réelles, météo, services (restaurants, toilettes, secours…).
+**Le GPS des pistes des Pyrénées.** Gratuit, sans compte, sans store, et même sans réseau.
 
-## Démarrer
+### [➜ schuss-ski.vercel.app](https://schuss-ski.vercel.app)
+
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-38bdf8)](LICENSE)
+[![Données des stations](https://github.com/Zorglub385/schuss-ski/actions/workflows/data.yml/badge.svg)](https://github.com/Zorglub385/schuss-ski/actions/workflows/data.yml)
+![PWA](https://img.shields.io/badge/PWA-installable-0f172a)
+
+<img src="public/captures/carte.png" width="240" alt="Carte du domaine"> <img src="public/captures/itineraire.png" width="240" alt="Itinéraire à ski">
+
+</div>
+
+## Ce que ça fait
+
+- 🧭 **Vous emmène** d'un point à un autre, à ski ou à pied, et dit quand déchausser.
+- 🗺️ **43 stations** en France, en Andorre et en Espagne.
+- 📍 **Partage** un point de rendez-vous ou votre position par lien.
+- 📴 **Marche sans réseau** une fois la station téléchargée.
+- 🆘 **Bouton SOS** : appel au 112 et vos coordonnées.
+- 🍽️ **L'utile sur la carte** : secours, toilettes, restaurants ; le reste à la demande.
+
+## Installer sur son téléphone
+
+| iPhone | Android |
+| --- | --- |
+| Ouvrir le site dans Safari → **Partager** → **Sur l'écran d'accueil** | Ouvrir le site dans Chrome → **Installer l'application** |
+
+## Une question ? Une erreur ?
+
+[Poser une question](https://github.com/Zorglub385/schuss-ski/issues/new?template=question.yml) · [Signaler une station](https://github.com/Zorglub385/schuss-ski/issues/new?template=station.yml) · [Proposer une idée](https://github.com/Zorglub385/schuss-ski/issues/new?template=idee.yml)
+
+## Pour les développeurs
 
 Node 22 ou plus récent.
 
@@ -21,36 +46,24 @@ npm test         # tests
 npm run build    # production dans dist/
 ```
 
-La géolocalisation et le mode hors ligne demandent HTTPS (ou `localhost`).
-
-## Déploiement (Vercel)
-
-Le fichier `vercel.json` suffit : importer le dépôt, c'est tout. L'aperçu des liens (WhatsApp, etc.) utilise l'adresse de production fournie par Vercel (`VERCEL_PROJECT_PRODUCTION_URL`). Sur un autre hébergeur, définir `SITE_URL=https://votre-domaine` au moment de la construction.
-
-## Installer sur téléphone
-
-- iPhone : Safari, Partager, « Sur l'écran d'accueil ».
-- Android : Chrome, menu, « Installer l'application ».
-
-## Organisation
-
 | Dossier | Contenu |
 | --- | --- |
 | `src/stations/` | un fichier JSON par station ([format](src/stations/README.md)) |
-| `src/lib/` | moteur : collecte OSM, analyse, itinéraires, limite, hors ligne, liens |
-| `src/components/` | carte, itinéraire, sélecteur de station, fiches, réglages |
-| `test/` | tests de non-régression |
+| `src/lib/` | moteur : analyse, itinéraires, limite, hors ligne, liens |
+| `src/components/` | interface |
+| `scripts/` | robot qui prépare les données |
+| `public/data/` | données des stations, générées automatiquement |
 
-## Ajouter une station
+**Données :** chaque lundi, GitHub Actions télécharge OpenStreetMap pour toutes les stations et publie les fichiers avec l'application. Elle n'interroge OpenStreetMap en direct qu'en secours.
 
-Créer `src/stations/<id>.json` avec `id`, `name`, `country`, `bbox` et `center`. Aucun code à modifier.
+**Ajouter une station :** créer `src/stations/<id>.json` avec `id`, `name`, `country`, `bbox` et `center`. Le robot fait le reste.
 
-## Limites connues
+**Déploiement :** Vercel, sans configuration. Voir [CONTRIBUTING](CONTRIBUTING.md) pour participer.
 
-- Les données viennent d'OpenStreetMap : une piste absente ou mal dessinée là-bas le sera ici.
-- Les emprises des stations (`verified: false`) sont approximatives et restent à contrôler avec les données réelles.
-- L'ouverture des pistes et remontées n'est pas connue en temps réel. Les itinéraires sont indicatifs : suivez le balisage. Secours : **112**.
+## Limites
 
-## Données et licence
+Les données viennent d'OpenStreetMap : ce qui y manque manque ici. L'ouverture des pistes n'est pas connue en temps réel. Les itinéraires sont indicatifs, le balisage et les pisteurs priment. En cas d'urgence : **112**.
 
-Code sous licence MIT. Données © contributeurs OpenStreetMap (ODbL), fonds IGN Géoplateforme et OpenFreeMap, relief Terrain Tiles, météo Open-Meteo, itinéraires piétons Valhalla.
+## Licence
+
+Code sous [licence MIT](LICENSE). Données © contributeurs OpenStreetMap (ODbL), fonds IGN et OpenFreeMap, relief Terrain Tiles, météo Open-Meteo, itinéraires piétons Valhalla.

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ouvrir l'application
+    url: https://schuss-ski.vercel.app
+    about: La carte, les itinéraires et le mode hors ligne.
+  - name: Corriger une piste ou une remontée
+    url: https://www.openstreetmap.org
+    about: Les données viennent d'OpenStreetMap, corrigez-les à la source.

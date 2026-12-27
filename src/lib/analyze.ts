@@ -263,6 +263,8 @@ export async function analyze(data: OsmData, station: Station): Promise<Domain> 
     .filter((w) => w.c.length > 1)
 
   const isPiste = (t: Record<string, string>) => t['piste:type'] === 'downhill' || (!!station.nordic && t['piste:type'] === 'nordic')
+  // les données préparées par le robot connaissent l'emprise réelle de la station
+  if (data.bbox) station = { ...station, bbox: data.bbox }
   const elev = await loadElevation(ways.filter((w) => isPiste(w.tags) || w.tags.aerialway).flatMap((w) => w.c))
 
   const groups = new Map<string, typeof ways>()

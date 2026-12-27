@@ -1,0 +1,9 @@
+name: 🐞 Bug
+description: Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: Que s'est-il passé ?, description: Et qu'attendiez-vous ? }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Téléphone et navigateur, placeholder: iPhone 13, Safari }

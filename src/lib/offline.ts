@@ -40,5 +40,5 @@ export function essentialData(data: OsmData, boundary: LngLat[]): OsmData {
     return [out]
   })
   // la limite est enregistrée telle quelle : retirer des services ne doit pas la déplacer
-  return { fetchedAt: data.fetchedAt, elements, boundary }
+  return { fetchedAt: data.fetchedAt, elements, boundary, bbox: data.bbox }
 }
