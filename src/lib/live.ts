@@ -11,6 +11,7 @@ export interface LiveWeather {
   code: number
   observedAt: string
   fetchedAt: number
+  days?: { date: string; code: number; max: number; min: number; snow: number }[]
 }
 
 export async function fetchLiveWeather(stationId: string, center: LngLat, altitude: number): Promise<LiveWeather> {
@@ -19,6 +20,8 @@ export async function fetchLiveWeather(stationId: string, center: LngLat, altitu
     longitude: String(center[0]),
     elevation: String(altitude),
     current: 'temperature_2m,apparent_temperature,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum',
+    forecast_days: '5',
     timezone: 'Europe/Paris',
   })
   try {
@@ -38,6 +41,10 @@ export async function fetchLiveWeather(stationId: string, center: LngLat, altitu
       code: c.weather_code,
       observedAt: c.time,
       fetchedAt: Date.now(),
+      days: (j.daily?.time as string[] | undefined)?.flatMap((date, i) => {
+        const day = { date, code: j.daily.weather_code?.[i], max: j.daily.temperature_2m_max?.[i], min: j.daily.temperature_2m_min?.[i], snow: j.daily.snowfall_sum?.[i] }
+        return [day.code, day.max, day.min, day.snow].every(Number.isFinite) ? [day] : []
+      }),
     }
     await saveMeta(`weather:${stationId}`, value)
     return value

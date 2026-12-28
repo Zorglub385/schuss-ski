@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, ChevronDown, Download, Layers, Share2, Map as MapIcon, Maximize, Search, Settings as SettingsIcon, X, LocateFixed, Route as RouteIcon, CloudSnow, ExternalLink } from 'lucide-react'
+import { ChevronDown, Layers, Share2, Map as MapIcon, Maximize, MountainSnow, Search, Settings as SettingsIcon, X, LocateFixed, Route as RouteIcon, CloudSnow, ExternalLink } from 'lucide-react'
 import { MapView, liftColor, AGE_STEPS, DEBIT_STEPS, type Base, type LiftMode, type MapApi, type PisteMode } from './components/MapView'
 import { Balise, Segmented, Sheet } from './components/ui'
 import { StationPicker } from './components/StationPicker'
 import { SearchPanel } from './components/SearchPanel'
+import { StationView } from './components/StationView'
 import { Planner, type End } from './components/Planner'
 import { DataManager } from './components/Manage'
 import { PoiChips, SettingsView } from './components/SettingsView'
@@ -28,7 +29,7 @@ import { expandBounds } from './lib/boundary'
 const Audit = lazy(() => import('./components/Audit').then((m) => ({ default: m.Audit })))
 const PisteDetail = lazy(() => import('./components/Detail').then((m) => ({ default: m.PisteDetail })))
 const LiftDetail = lazy(() => import('./components/Detail').then((m) => ({ default: m.LiftDetail })))
-type View = 'carte' | 'audit' | 'route' | 'reglages'
+type View = 'carte' | 'station' | 'audit' | 'route' | 'reglages'
 const SHARED = parseLink(location.search)
 const SHORTCUT = new URLSearchParams(location.search).get('v') // raccourcis de l'application installée
 const nearestStation = (p: LngLat) => STATIONS.reduce((best, s) => (meters(p, s.center!) < meters(p, best.center!) ? s : best))
@@ -102,7 +103,6 @@ export default function App() {
   const [dialog, setDialog] = useState<'gps' | 'sos' | 'install' | null>(SHORTCUT === 'sos' ? 'sos' : null)
   const [sharing, setSharing] = useState<{ url: string; title: string } | null>(null)
   const [installBanner, setInstallBanner] = useState(false)
-  const [weatherOpen, setWeatherOpen] = useState(false)
   const gpsAnswer = useRef<((ok: boolean) => void) | null>(null)
   const canPrompt = useCanPrompt()
   const [flying, setFlying] = useState(false)
@@ -135,6 +135,17 @@ export default function App() {
     document.documentElement.classList.toggle('grand-texte', settings.bigText)
     document.documentElement.classList.toggle('eco', settings.eco)
   }, [settings.bigText, settings.eco])
+  // apparence : suit le téléphone en « Auto »
+  useEffect(() => {
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const theme = settings.theme === 'auto' ? (media.matches ? 'sombre' : 'clair') : settings.theme
+      document.documentElement.dataset.theme = theme
+    }
+    apply()
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [settings.theme])
   // écran allumé : le verrou tombe quand on quitte l'application, on le reprend au retour
   useEffect(() => {
     if (!settings.keepAwake || !('wakeLock' in navigator)) return
@@ -530,7 +541,7 @@ export default function App() {
   const sheetView = view
   const padding = () => {
     if (wide) return { top: 60, bottom: 40, left: 40, right: 70 }
-    return { top: 130, left: 40, right: 70, bottom: selId || view !== 'carte' ? innerHeight * 0.48 : 90 }
+    return { top: 130, left: 40, right: 70, bottom: selId || view !== 'carte' ? innerHeight * 0.52 : 90 }
   }
 
   const toggleFly = () => {
@@ -549,28 +560,9 @@ export default function App() {
   // seuls les services des familles choisies sont dessinés ; la recherche les trouve tous
   const shown = useMemo(() => (domain ? { ...domain, pois: domain.pois?.filter((p) => settings.pois.includes(poiGroup(p.category))) } : null), [domain, settings.pois])
   const pickStation = (id: string) => { setStationId(id); setView('carte'); setPanel(null) }
-  const goTab = (v: View) => { select(null); setView(v); setPicking(null); setSize(v === 'reglages' ? 'full' : 'peek') }
+  const goTab = (v: View) => { select(null); setView(v); setPicking(null); setSize(v === 'reglages' || v === 'station' ? 'full' : 'peek') }
   const showMapTools = wide || (!selected && view === 'carte')
-  const round = 'grid size-12 place-items-center rounded-full shadow-lg'
-
-  const stationSection = (
-    <section className="space-y-2">
-      <button onClick={() => setPanel('stations')} className="flex w-full items-center gap-2 text-left"><span className="chiffre flex-1 truncate text-2xl">{station.name}</span><span className="text-sm text-glace">Changer</span></button>
-      {station.closed && <p className="rounded-xl bg-white/10 p-3 text-sm">{station.closed}</p>}
-      <button onClick={() => void prepareOffline()} disabled={offlineRunning} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-glace font-semibold text-ardoise disabled:opacity-60"><Download size={18} /> Télécharger pour le hors ligne</button>
-      {offline && <p role="status" className="text-sm text-slate-300">{offline}</p>}
-      {offlineRunning && <button onClick={cancelOffline} className="min-h-10 w-full rounded-xl border border-white/15 text-sm">Annuler</button>}
-      <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => share({}, `Schuss : ${station.name}`)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><Share2 size={16} /> Partager</button>
-        <button onClick={() => { setView('audit'); setSize('full') }} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><BarChart3 size={16} /> En chiffres</button>
-      </div>
-      <div className="flex flex-wrap justify-center gap-x-5">
-        {([['bulletin', 'Ouvertures du jour'], ['webcams', 'Webcams'], ['observations', 'Neige']] as const).map(([key, label]) => station.links?.[key] && (
-          <a key={key} className="flex min-h-10 items-center gap-1.5 text-sm text-glace" href={station.links[key]} target="_blank" rel="noreferrer">{label} <ExternalLink size={13} /></a>
-        ))}
-      </div>
-    </section>
-  )
+  const tool = 'grid size-12 place-items-center'
 
   return (
     <main className="relative h-dvh w-screen overflow-hidden">
@@ -578,18 +570,18 @@ export default function App() {
         <MapView ref={map} station={station} domain={shown} selected={selected} base={base} pisteMode={pisteMode} liftMode={liftMode} noSnow={noSnow} is3d={is3d} padding={padding} onSelect={mapTap}
           markers={[...(from ? [{ point: from.point, color: '#10B981' }] : []), ...(to ? [{ point: to.point, color: '#F43F5E' }] : []), ...(selected && 'category' in selected ? [{ point: selected.coords, color: '#38BDF8' }] : [])]} />
       </div>
-      <div className="absolute inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-ardoise" />
-      <div className="absolute inset-y-0 left-0 hidden w-[26rem] border-r border-white/15 bg-ardoise lg:block" />
+      <div className="absolute inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-fond" />
+      <div className="absolute inset-y-0 left-0 hidden w-[26rem] border-r border-trait bg-fond lg:block" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] lg:w-[26rem]">
-        <div className="verre pointer-events-auto flex h-14 items-center gap-2 rounded-full pl-2 pr-1 shadow-lg">
+        <div className="verre pointer-events-auto flex h-14 items-center gap-2 rounded-full pl-2 pr-1.5">
           <button onClick={() => setPanel('search')} aria-label="Rechercher" className="flex h-full min-w-0 flex-1 items-center gap-2 text-left">
             <img src="./schuss.svg" alt="Schuss" className="size-10 rounded-full" />
-            <span className="min-w-0 flex-1 truncate text-slate-300">Piste, resto, station…</span>
-            <Search size={18} className="shrink-0 text-slate-400" />
+            <Search size={17} className="shrink-0 text-doux" />
+            <span className="min-w-0 flex-1 truncate text-doux">Rechercher</span>
           </button>
-          <button onClick={() => setPanel('stations')} aria-label={`Station : ${station.name}. Changer`} className="flex h-11 max-w-[45%] items-center gap-1 rounded-full bg-white/10 px-3">
-            <span className="chiffre truncate">{station.name}</span><ChevronDown size={16} className="shrink-0" />
+          <button onClick={() => setPanel('stations')} aria-label={`Station : ${station.name}. Changer`} className="flex h-11 max-w-[55%] items-center gap-1 rounded-full bg-accent pl-4 pr-3 text-sur-accent">
+            <span className="chiffre truncate text-lg">{station.name}</span><ChevronDown size={16} className="shrink-0" />
           </button>
         </div>
       </header>
@@ -602,33 +594,34 @@ export default function App() {
       {panel === 'search' && <SearchPanel domain={domain} stations={STATIONS} onItem={select} onStation={pickStation} onClose={() => setPanel(null)} />}
 
       {liveWeather && settings.weather && !settings.eco && showMapTools && (
-        <button onClick={() => setWeatherOpen(!weatherOpen)} aria-expanded={weatherOpen} className="verre absolute left-3 top-[calc(env(safe-area-inset-top)+4.75rem)] z-10 max-w-[70%] rounded-2xl px-3 py-2 text-left text-xs lg:left-[26.75rem] lg:top-3">
-          <span className="flex items-center gap-2 text-sm font-semibold"><CloudSnow size={16} />{Math.round(liveWeather.temperature)} °C{weatherOpen ? ` · ${weatherLabel(liveWeather.code)}` : ''}</span>
-          {weatherOpen && <span className="mt-1 block text-slate-300">Ressenti {Math.round(liveWeather.feelsLike)} °C · vent {Math.round(liveWeather.wind)} km/h (rafales {Math.round(liveWeather.gusts)})<br />Neige {liveWeather.snowfall.toFixed(1)} cm · vers {Math.round(station.weatherAltitude ?? 1800)} m, à {new Date(liveWeather.fetchedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>}
+        <button onClick={() => goTab('station')} aria-label={`Météo : ${Math.round(liveWeather.temperature)} degrés, ${weatherLabel(liveWeather.code)}. Voir la station`} className="verre apparait absolute left-3 top-[calc(env(safe-area-inset-top)+4.75rem)] z-10 flex h-11 items-center gap-2 rounded-full px-4 lg:left-[26.75rem] lg:top-3">
+          <CloudSnow size={18} className="text-accent" /><span className="chiffre text-lg">{Math.round(liveWeather.temperature)}°</span><span className="text-sm text-doux">{weatherLabel(liveWeather.code)}</span>
         </button>
       )}
 
       {showMapTools && (
-        <nav aria-label="Outils de la carte" className="absolute right-3 top-[calc(env(safe-area-inset-top)+4.75rem)] z-10 flex flex-col gap-2 lg:top-3">
-          <button onClick={() => void locate()} aria-label="Me localiser" className={`${round} verre`}><LocateFixed size={21} /></button>
-          <button onClick={() => setPanel(panel === 'layers' ? null : 'layers')} aria-label="Affichage de la carte" aria-pressed={panel === 'layers'} className={`${round} ${panel === 'layers' ? 'bg-glace text-ardoise' : 'verre'}`}><Layers size={21} /></button>
-          <button onClick={() => { select(null); map.current?.overview() }} aria-label="Voir tout le domaine" className={`${round} verre`}><Maximize size={21} /></button>
-          <button onClick={() => setDialog('sos')} aria-label="Urgence" className={`${round} bg-corail text-sm font-bold text-white`}>SOS</button>
+        <nav aria-label="Outils de la carte" className="absolute right-3 top-[calc(env(safe-area-inset-top)+4.75rem)] z-10 flex flex-col items-center gap-3 lg:top-3">
+          <div className="verre flex flex-col divide-y divide-trait rounded-full">
+            <button onClick={() => void locate()} aria-label="Me localiser" className={`${tool} text-accent`}><LocateFixed size={21} /></button>
+            <button onClick={() => setPanel(panel === 'layers' ? null : 'layers')} aria-label="Affichage de la carte" aria-pressed={panel === 'layers'} className={`${tool} ${panel === 'layers' ? 'text-accent' : ''}`}><Layers size={21} /></button>
+            <button onClick={() => { select(null); map.current?.overview() }} aria-label="Voir tout le domaine" className={tool}><Maximize size={20} /></button>
+          </div>
+          <button onClick={() => setDialog('sos')} aria-label="Urgence" className="grid size-12 place-items-center rounded-full bg-corail text-sm font-bold text-white shadow-lg ring-2 ring-white/70">SOS</button>
         </nav>
       )}
 
       {panel === 'layers' && (
-        <div className="verre absolute right-[4.25rem] top-[calc(env(safe-area-inset-top)+4.75rem)] z-20 max-h-[60dvh] w-72 space-y-3 overflow-y-auto rounded-2xl p-3 lg:top-3">
+        <div className="verre apparait absolute right-[4.25rem] top-[calc(env(safe-area-inset-top)+4.75rem)] z-20 max-h-[60dvh] w-72 origin-top-right space-y-3 overflow-y-auto rounded-3xl p-3 lg:top-3">
           <Segmented<Base> label="Fond de carte" value={base} onChange={setBase} options={[['hiver', 'Hiver'], ['satellite', 'Photo'], ['plan', 'Plan IGN']]} />
           <Segmented<'3d' | '2d'> label="Relief" value={is3d ? '3d' : '2d'} onChange={(v) => patch({ relief: v === '3d', eco: v === '3d' ? false : settings.eco })} options={[['3d', 'Relief 3D'], ['2d', 'À plat']]} />
-          <p className="text-sm text-slate-400">Sur la carte</p>
+          <p className="text-sm text-doux">Sur la carte</p>
           <PoiChips value={settings.pois} onChange={(pois) => patch({ pois })} />
-          <p className="text-sm text-slate-400">Couleur des pistes</p>
+          <p className="text-sm text-doux">Couleur des pistes</p>
           <Segmented<PisteMode> label="Couleur des pistes" value={pisteMode} onChange={setPisteMode} options={[['officiel', 'Difficulté'], ['pente', 'Pente réelle']]} />
-          <p className="text-sm text-slate-400">Couleur des remontées</p>
+          <p className="text-sm text-doux">Couleur des remontées</p>
           <Segmented<LiftMode> label="Couleur des remontées" value={liftMode} onChange={setLiftMode} options={online ? [['type', 'Type'], ['age', 'Âge'], ['debit', 'Débit']] : [['type', 'Type']]} />
-          {liftMode === 'type' && <p className="text-xs text-slate-400">Orange : cabines. Bleu : siège débrayable. Violet : siège fixe. Sombre : téléskis et tapis.</p>}
-          <button onClick={() => { map.current?.north(); setPanel(null) }} className="min-h-10 w-full rounded-xl bg-white/10 text-sm font-semibold">Remettre le nord en haut</button>
+          {liftMode === 'type' && <p className="text-xs text-doux">Orange : cabines. Bleu : siège débrayable. Violet : siège fixe. Sombre : téléskis et tapis.</p>}
+          <button onClick={() => { map.current?.north(); setPanel(null) }} className="min-h-10 w-full rounded-xl bg-puce text-sm font-semibold">Remettre le nord en haut</button>
         </div>
       )}
 
@@ -640,14 +633,14 @@ export default function App() {
 
       {(toast || syncMessage) && <div role="status" className="verre apparait absolute left-3 right-3 top-[calc(env(safe-area-inset-top)+4.75rem)] z-30 mx-auto flex max-w-sm items-center gap-2 rounded-2xl py-1 pl-3 text-sm lg:left-[27rem]">
         <span className="min-w-0 flex-1 break-words py-1">{toast || syncMessage}</span>
-        {toast === 'Position GPS détectée.' && userLocation && <button onClick={() => share({ pin: { point: userLocation, name: 'Je suis ici' } }, 'Ma position')} className="min-h-10 shrink-0 font-semibold text-glace">Partager</button>}
+        {toast === 'Position GPS détectée.' && userLocation && <button onClick={() => share({ pin: { point: userLocation, name: 'Je suis ici' } }, 'Ma position')} className="min-h-10 shrink-0 font-semibold text-accent">Partager</button>}
         <button onClick={() => { setToast(''); setSyncMessage('') }} aria-label="Fermer le message" className="grid size-10 shrink-0 place-items-center"><X size={16} /></button>
       </div>}
       {installBanner && !selected && view === 'carte' && !panel && (
         <div className="verre apparait absolute inset-x-3 bottom-[calc(var(--barre)+0.75rem)] z-20 flex items-center gap-3 rounded-2xl p-3 lg:left-[27rem] lg:right-auto lg:w-96">
           <img src="./icon-192.png" alt="" className="size-11 rounded-xl" />
-          <p className="min-w-0 flex-1 text-sm"><strong>Gardez Schuss sous la main</strong><span className="block text-slate-300">Même sans réseau sur les pistes</span></p>
-          <button onClick={() => { dismissInstall(); setDialog('install') }} className="min-h-10 rounded-xl bg-glace px-3 text-sm font-semibold text-ardoise">Installer</button>
+          <p className="min-w-0 flex-1 text-sm"><strong>Gardez Schuss sous la main</strong><span className="block text-doux">Même sans réseau sur les pistes</span></p>
+          <button onClick={() => { dismissInstall(); setDialog('install') }} className="min-h-10 rounded-xl bg-accent px-3 text-sm font-semibold text-sur-accent">Installer</button>
           <button onClick={dismissInstall} aria-label="Plus tard" className="grid size-9 place-items-center"><X size={16} /></button>
         </div>
       )}
@@ -656,11 +649,11 @@ export default function App() {
         return (
           <div role="alertdialog" aria-label="Hors de la station" className="verre absolute inset-x-4 top-1/4 z-30 rounded-2xl p-4 lg:left-[28rem] lg:right-auto lg:w-96">
             <p className="font-semibold">Vous êtes en dehors de {station.name}</p>
-            <p className="mt-1 text-sm text-slate-300">Vous êtes à environ {away < 10 ? away.toFixed(1) : Math.round(away)} km. Vous pouvez préparer un itinéraire en choisissant le départ sur la carte.</p>
-            {near.id !== station.id && meters(userLocation, near.center!) < 15000 && <button onClick={() => setStationId(near.id)} className="mt-3 min-h-11 w-full rounded-xl bg-glace font-semibold text-ardoise">Aller à {near.name}</button>}
+            <p className="mt-1 text-sm text-doux">Vous êtes à environ {away < 10 ? away.toFixed(1) : Math.round(away)} km. Vous pouvez préparer un itinéraire en choisissant le départ sur la carte.</p>
+            {near.id !== station.id && meters(userLocation, near.center!) < 15000 && <button onClick={() => setStationId(near.id)} className="mt-3 min-h-11 w-full rounded-xl bg-accent font-semibold text-sur-accent">Aller à {near.name}</button>}
             <div className="mt-2 flex gap-2">
-              <button onClick={() => share({ pin: { point: userLocation, name: 'Je suis ici' } }, 'Ma position')} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Partager ma position</button>
-              <button onClick={() => setAway(null)} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Compris</button>
+              <button onClick={() => share({ pin: { point: userLocation, name: 'Je suis ici' } }, 'Ma position')} className="min-h-11 flex-1 rounded-xl bg-puce text-sm font-semibold">Partager ma position</button>
+              <button onClick={() => setAway(null)} className="min-h-11 flex-1 rounded-xl bg-puce text-sm font-semibold">Compris</button>
             </div>
           </div>
         )
@@ -668,20 +661,20 @@ export default function App() {
       {picking && (
         <div className="verre absolute left-1/2 top-[calc(env(safe-area-inset-top)+4.5rem)] z-30 flex w-[min(92%,24rem)] -translate-x-1/2 items-center justify-between gap-3 rounded-full py-1 pl-4 pr-1 text-sm lg:left-[calc(50%+13rem)]">
           <span>Touchez la carte : {picking === 'from' ? 'départ' : 'arrivée'}</span>
-          <button onClick={() => { setPicking(null); openRoute() }} className="min-h-10 rounded-full bg-white/10 px-4 font-semibold">Annuler</button>
+          <button onClick={() => { setPicking(null); openRoute() }} className="min-h-10 rounded-full bg-puce px-4 font-semibold">Annuler</button>
         </div>
       )}
       {status.busy && (
         <p role="status" className="verre absolute left-1/2 top-1/3 z-30 flex w-max max-w-[85%] -translate-x-1/2 items-center gap-3 rounded-full px-5 py-3">
-          <span className="size-4 animate-spin rounded-full border-2 border-glace border-t-transparent" /> {status.busy}
+          <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" /> {status.busy}
         </p>
       )}
       {status.error && (
         <div role="alert" className="verre absolute inset-x-6 top-1/4 z-30 rounded-2xl p-4 lg:left-[28rem] lg:right-auto lg:w-96">
-          <button onClick={() => setStatus({})} aria-label="Fermer" className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-white/10"><X size={18} /></button>
+          <button onClick={() => setStatus({})} aria-label="Fermer" className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-puce"><X size={18} /></button>
           <p className="pr-12 font-semibold text-corail">Impossible de charger la station</p>
-          <p className="mt-1 text-sm text-slate-300">{status.error}</p>
-          <button onClick={() => void load()} className="mt-3 min-h-12 w-full rounded-xl bg-glace font-semibold text-ardoise">Réessayer</button>
+          <p className="mt-1 text-sm text-doux">{status.error}</p>
+          <button onClick={() => void load()} className="mt-3 min-h-12 w-full rounded-xl bg-accent font-semibold text-sur-accent">Réessayer</button>
         </div>
       )}
 
@@ -693,24 +686,24 @@ export default function App() {
           onClose={() => select(null)}
           header={
             <div className="flex items-center gap-3">
-              {'category' in selected ? <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10">•</span> : selected.kind === 'piste' ? <Balise difficulty={selected.difficulty} size={34} /> : <span className="size-8 shrink-0 rounded-md border-[3px] border-white" style={{ background: liftColor(selected, liftMode) }} />}
+              {'category' in selected ? <span className="grid size-8 shrink-0 place-items-center rounded-full bg-puce">•</span> : selected.kind === 'piste' ? <Balise difficulty={selected.difficulty} size={34} /> : <span className="size-8 shrink-0 rounded-md border-[3px] border-white" style={{ background: liftColor(selected, liftMode) }} />}
               <div className="min-w-0 flex-1">
-                <h2 className="chiffre truncate text-2xl leading-tight">{selected.name}</h2>
-                <p className="text-sm text-slate-400">{'category' in selected ? selected.categoryLabel : selected.kind === 'piste' ? `Piste ${selected.difficulty}` : selected.typeLabel}</p>
+                <h2 className="titre line-clamp-2 !text-[1.7rem]">{selected.name}</h2>
+                <p className="text-sm text-doux">{'category' in selected ? selected.categoryLabel : selected.kind === 'piste' ? `Piste ${selected.difficulty}` : selected.typeLabel}</p>
               </div>
-              <button onClick={() => select(null)} aria-label="Fermer" className="grid size-11 place-items-center rounded-full bg-white/10"><X size={20} /></button>
+              <button onClick={() => select(null)} aria-label="Fermer" className="grid size-11 place-items-center rounded-full bg-puce"><X size={20} /></button>
             </div>
           }
         >
           <div className="mb-3 flex gap-2">
-            <button onClick={goThere} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-glace text-sm font-semibold text-ardoise"><RouteIcon size={17} /> Y aller</button>
-            <button onClick={departHere} className="min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-semibold">Partir d’ici</button>
-            <button onClick={() => { const place = placeOf(selected); if (place) share({ pin: { point: place.point, name: selected.name } }, selected.name) }} aria-label="Partager" className="grid size-11 place-items-center rounded-xl bg-white/10"><Share2 size={18} /></button>
+            <button onClick={goThere} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-sur-accent"><RouteIcon size={17} /> Y aller</button>
+            <button onClick={departHere} className="min-h-11 flex-1 rounded-full bg-puce text-sm font-semibold">Partir d’ici</button>
+            <button onClick={() => { const place = placeOf(selected); if (place) share({ pin: { point: place.point, name: selected.name } }, selected.name) }} aria-label="Partager" className="grid size-11 place-items-center rounded-full bg-puce"><Share2 size={18} /></button>
           </div>
           <Suspense fallback={null}>
           {selected.id === 'pin' ? null : 'category' in selected ? (
             <div className="space-y-3 text-sm">
-              <p className="text-slate-300">{selected.categoryLabel}</p>
+              <p className="text-doux">{selected.categoryLabel}</p>
               {selected.tags.description && <p>{selected.tags.description}</p>}
               {selected.tags.cuisine && <p>Cuisine : {selected.tags.cuisine}</p>}
               {selected.openingHours && <p>Horaires : {selected.openingHours}</p>}
@@ -720,8 +713,8 @@ export default function App() {
               {selected.tags.operator && <p>Exploitant : {selected.tags.operator}</p>}
               {(selected.tags['addr:street'] || selected.tags['addr:housenumber']) && <p>Adresse : {[selected.tags['addr:housenumber'], selected.tags['addr:street'], selected.tags['addr:postcode'], selected.tags['addr:city']].filter(Boolean).join(' ')}</p>}
               {selected.phone && <p>Téléphone : {selected.phone}</p>}
-              {selected.website && <a className="text-glace" href={selected.website} target="_blank" rel="noreferrer">Site internet <ExternalLink size={13} /></a>}
-              <a className="block text-glace" href={`https://www.openstreetmap.org/${selected.id.startsWith('on') ? 'node' : selected.id.startsWith('or') ? 'relation' : 'way'}/${selected.osm}`} target="_blank" rel="noreferrer">Voir la fiche OpenStreetMap</a>
+              {selected.website && <a className="text-accent" href={selected.website} target="_blank" rel="noreferrer">Site internet <ExternalLink size={13} /></a>}
+              <a className="block text-accent" href={`https://www.openstreetmap.org/${selected.id.startsWith('on') ? 'node' : selected.id.startsWith('or') ? 'relation' : 'way'}/${selected.osm}`} target="_blank" rel="noreferrer">Voir la fiche OpenStreetMap</a>
             </div>
           ) : selected.kind === 'piste' ? (
             <PisteDetail item={selected} domain={domain!} onSelect={select} onCursor={(p) => map.current?.cursor(p)} flying={flying} onFly={toggleFly} />
@@ -737,9 +730,13 @@ export default function App() {
             size={size}
             onSize={setSize}
             onClose={() => setView('carte')}
-            header={<div className="flex items-center justify-between"><h2 className="chiffre truncate text-2xl">{{ audit: `${station.name} en chiffres`, route: 'Itinéraire', reglages: 'Réglages' }[sheetView]}</h2><button onClick={() => setView('carte')} aria-label="Fermer" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10"><X size={18} /></button></div>}
+            header={<div className="flex items-center justify-between"><h2 className="titre truncate">{{ station: station.name, audit: 'En chiffres', route: 'Itinéraire', reglages: 'Réglages' }[sheetView]}</h2><button onClick={() => setView('carte')} aria-label="Fermer" className="grid size-10 shrink-0 place-items-center rounded-full bg-puce"><X size={18} /></button></div>}
           >
-            {sheetView === 'route' ? (
+            {sheetView === 'station' ? (
+              <StationView station={station} domain={domain} weather={settings.weather ? liveWeather : null} offline={offline} offlineRunning={offlineRunning}
+                onOffline={() => void prepareOffline()} onCancelOffline={cancelOffline} onShare={() => share({}, `Schuss : ${station.name}`)}
+                onAudit={() => { setView('audit'); setSize('full') }} onSelect={select} />
+            ) : sheetView === 'route' ? (
               <Planner domain={domain} from={from} to={to} travel={travel} level={level} ski={skiInfo} foot={routeInfo} message={navMessage}
                 onPlace={(end, place) => (end === 'from' ? setFrom : setTo)(place)}
                 onMe={(end) => void placeMe(end)}
@@ -751,10 +748,10 @@ export default function App() {
             ) : sheetView === 'audit' ? (
               domain && <Suspense fallback={null}><Audit domain={domain} station={station} noSnow={noSnow} setNoSnow={setNoSnow} onSelect={select} /></Suspense>
             ) : (
-              <SettingsView settings={settings} onChange={patch} stationSection={stationSection}
+              <SettingsView settings={settings} onChange={patch}
                 onInstall={() => setDialog('install')}
                 onReset={() => { clearSettings(); setSettings({ ...DEFAULTS, welcomeSeen: true, station: station.id }) }}
-                storageSection={<section><h3 className="mb-1.5 text-sm font-semibold text-slate-400">Stockage</h3><DataManager stations={STATIONS} version={offline + (domain?.fetchedAt ?? '')} onOpen={pickStation}
+                storageSection={<section><h3 className="mb-1.5 text-sm font-semibold text-doux">Stockage</h3><DataManager stations={STATIONS} version={offline + (domain?.fetchedAt ?? '')} onOpen={pickStation}
                   onDeleted={(ids) => { if (ids.includes(station.id)) setOffline('') }} /></section>}
                 footer={<>
                   {domain && <p>Cartes mises à jour le {new Date(domain.fetchedAt).toLocaleDateString('fr-FR')} · {domain.pistes.filter((p) => p.named).length} pistes · {domain.lifts.length} remontées</p>}
@@ -766,11 +763,11 @@ export default function App() {
       )}
 
       <nav aria-label="Sections" className="barre">
-        {([['carte', 'Carte', MapIcon], ['route', 'Itinéraire', RouteIcon], ['reglages', 'Réglages', SettingsIcon]] as const).map(([v, label, Icon]) => {
-          const on = v === 'reglages' ? view === 'reglages' || view === 'audit' : view === v
+        {([['carte', 'Carte', MapIcon], ['station', 'Station', MountainSnow], ['route', 'Itinéraire', RouteIcon], ['reglages', 'Réglages', SettingsIcon]] as const).map(([v, label, Icon]) => {
+          const on = v === 'station' ? view === 'station' || view === 'audit' : view === v
           return (
-            <button key={v} aria-current={on} onClick={() => goTab(v)} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${on ? 'text-glace' : 'text-slate-400'}`}>
-              <Icon size={22} />{label}
+            <button key={v} aria-current={on} onClick={() => goTab(v)} className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold ${on ? 'text-accent' : 'text-doux'}`}>
+              <Icon size={23} strokeWidth={on ? 2.4 : 1.9} />{label}
             </button>
           )
         })}

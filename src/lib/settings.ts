@@ -9,6 +9,7 @@ export interface Settings {
   weather: boolean
   pois: PoiGroup[]
   bigText: boolean
+  theme: 'auto' | 'clair' | 'sombre'
   eco: boolean // économie de batterie : carte à plat, sans météo ni animations
   keepAwake: boolean
   favorites: string[]
@@ -16,7 +17,7 @@ export interface Settings {
   welcomeSeen: boolean
   installDismissedAt: number
 }
-export const DEFAULTS: Settings = { base: 'hiver', level: 'rouge', travel: 'ski', relief: true, weather: true, pois: DEFAULT_POIS, bigText: false, eco: false, keepAwake: false, favorites: [], welcomeSeen: false, installDismissedAt: 0 }
+export const DEFAULTS: Settings = { base: 'hiver', level: 'rouge', travel: 'ski', relief: true, weather: true, pois: DEFAULT_POIS, bigText: false, theme: 'auto', eco: false, keepAwake: false, favorites: [], welcomeSeen: false, installDismissedAt: 0 }
 const KEY = 'schuss:settings'
 
 export function loadSettings(): Settings {

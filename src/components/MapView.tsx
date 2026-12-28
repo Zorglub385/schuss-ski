@@ -216,6 +216,9 @@ export const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
       maxBounds: cameraBounds(props.station, null),
       maxZoom: 17.5,
       attributionControl: false,
+      // au-delà de 2, le téléphone calcule des pixels invisibles et la carte saccade
+      pixelRatio: Math.min(devicePixelRatio, 2),
+      fadeDuration: 150,
     })
     map.current = m
     m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left')

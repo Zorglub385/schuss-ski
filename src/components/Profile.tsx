@@ -41,12 +41,12 @@ export function ProfileChart({ profile, flat, onCursor }: { profile: Profile; fl
         {s.slice(1).map((q, j) => (
           <polygon key={j} points={`${x(s[j].d)},${H} ${x(s[j].d)},${y(s[j].z)} ${x(q.d) + 0.4},${y(q.z)} ${x(q.d) + 0.4},${H}`} fill={flat ? '#38BDF8' : slopeColor(q.slope) === '#111318' ? '#020617' : slopeColor(q.slope)} opacity={0.85} />
         ))}
-        <polyline points={s.map((q) => `${x(q.d)},${y(q.z)}`).join(' ')} fill="none" stroke="#F1F5F9" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-        {cur && <line x1={x(cur.d)} x2={x(cur.d)} y1={0} y2={H} stroke="#FDE047" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
+        <polyline points={s.map((q) => `${x(q.d)},${y(q.z)}`).join(' ')} fill="none" stroke="var(--texte)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        {cur && <line x1={x(cur.d)} x2={x(cur.d)} y1={0} y2={H} stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
       </svg>
-      <figcaption className="mt-1.5 flex justify-between text-sm text-slate-400">
+      <figcaption className="mt-1.5 flex justify-between text-sm text-doux">
         {cur ? (
-          <span className="text-jaune">
+          <span className="text-accent">
             À {fmt(cur.d)} m : altitude {fmt(cur.z)} m, pente {fmt(cur.slope)} %
           </span>
         ) : (
