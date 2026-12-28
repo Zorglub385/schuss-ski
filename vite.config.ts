@@ -10,6 +10,8 @@ const SITE_URL = process.env.SITE_URL ?? (host ? `https://${host}` : 'https://sc
 export default defineConfig({
   base: './',
   worker: { format: 'es' },
+  // la carte et la géométrie changent rarement : à part, elles restent en cache d'une mise à jour à l'autre
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'carte', test: /node_modules[\\/]maplibre-gl/ }, { name: 'geo', test: /node_modules[\\/]@turf/ }] } } } },
   plugins: [
     { name: 'site-url', transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL) },
     react(),

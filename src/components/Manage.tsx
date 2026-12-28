@@ -67,26 +67,26 @@ export function DataManager({ stations, version, onOpen, onDeleted }: { stations
       {error && <p className="text-sm text-corail">{error}</p>}
       <dl className="grid grid-cols-3 gap-2 text-center">
         {([['Stations', data], ['Fonds de carte', tiles], ['Application', app]] as const).map(([label, bytes]) => (
-          <div key={label} className="rounded-xl bg-white/7 p-2"><dd className="chiffre text-xl">{rows ? size(bytes) : '…'}</dd><dt className="text-xs text-slate-400">{label}</dt></div>
+          <div key={label} className="rounded-xl bg-carte p-2"><dd className="chiffre text-xl">{rows ? size(bytes) : '…'}</dd><dt className="text-xs text-doux">{label}</dt></div>
         ))}
       </dl>
       <ul>
         {rows?.map((r) => (
-          <li key={r.id} className="flex items-center gap-2 border-b border-white/8">
+          <li key={r.id} className="flex items-center gap-2 border-b border-trait">
             <button onClick={() => onOpen(r.id)} className="min-h-14 min-w-0 flex-1 text-left">
               <strong className="chiffre block truncate text-lg">{name(r.id)}</strong>
-              <span className="text-xs text-slate-400">{size(r.bytes)} · {new Date(r.fetchedAt).toLocaleDateString('fr-FR')} · {r.offline ? 'hors ligne' : 'consultée'}</span>
+              <span className="text-xs text-doux">{size(r.bytes)} · {new Date(r.fetchedAt).toLocaleDateString('fr-FR')} · {r.offline ? 'hors ligne' : 'consultée'}</span>
             </button>
-            <button onClick={() => void remove([r.id])} aria-label={`Supprimer ${name(r.id)}`} className="grid size-11 place-items-center rounded-full bg-white/10"><Trash2 size={17} /></button>
+            <button onClick={() => void remove([r.id])} aria-label={`Supprimer ${name(r.id)}`} className="grid size-11 place-items-center rounded-full bg-puce"><Trash2 size={17} /></button>
           </li>
         ))}
       </ul>
-      {rows && !rows.length && <p className="py-2 text-sm text-slate-400">Aucune station enregistrée.</p>}
+      {rows && !rows.length && <p className="py-2 text-sm text-doux">Aucune station enregistrée.</p>}
       {!!rows?.length && <button onClick={() => setConfirming('stations')} className="mt-2 min-h-11 w-full text-sm text-corail">Supprimer toutes les stations</button>}
       {tiles > 0 && <button onClick={() => setConfirming('tiles')} className={`mt-1 text-sm ${SECONDARY}`}>Vider les fonds de carte</button>}
       {confirming && (
         <Dialog title={confirming === 'tiles' ? 'Vider les fonds de carte ?' : 'Supprimer toutes les stations ?'} onClose={() => setConfirming(null)}>
-          <p className="text-sm text-slate-300">{confirming === 'tiles' ? 'Ils seront retéléchargés à la prochaine consultation.' : 'Elles ne seront plus disponibles sans réseau.'}</p>
+          <p className="text-sm text-doux">{confirming === 'tiles' ? 'Ils seront retéléchargés à la prochaine consultation.' : 'Elles ne seront plus disponibles sans réseau.'}</p>
           <button onClick={() => { if (confirming === 'tiles') clearTiles(); else void remove(rows!.map((r) => r.id)); setConfirming(null) }} className="mt-4 min-h-12 w-full rounded-2xl bg-corail font-semibold text-white">Supprimer</button>
           <button onClick={() => setConfirming(null)} className={`mt-2 ${SECONDARY}`}>Annuler</button>
         </Dialog>

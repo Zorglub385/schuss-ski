@@ -30,9 +30,9 @@ export function Planner(props: Props) {
   const [editing, setEditing] = useState<End | null>(null)
   const [q, setQ] = useState('')
   const field = (end: End, place: Place | null) => (
-    <button onClick={() => { setEditing(editing === end ? null : end); setQ('') }} aria-expanded={editing === end} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left ${editing === end ? 'bg-glace/20' : 'bg-white/10'}`}>
+    <button onClick={() => { setEditing(editing === end ? null : end); setQ('') }} aria-expanded={editing === end} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left ${editing === end ? 'bg-accent/20' : 'bg-puce'}`}>
       <span className={`size-3 shrink-0 rounded-full ${end === 'from' ? 'bg-vert' : 'bg-corail'}`} />
-      <span className={`truncate ${place ? 'font-semibold' : 'text-slate-400'}`}>{place?.name ?? (end === 'from' ? 'Choisir le départ' : 'Choisir l’arrivée')}</span>
+      <span className={`truncate ${place ? 'font-semibold' : 'text-doux'}`}>{place?.name ?? (end === 'from' ? 'Choisir le départ' : 'Choisir l’arrivée')}</span>
     </button>
   )
   const choose = (place: Place | null) => { if (editing && place) props.onPlace(editing, place); setEditing(null) }
@@ -40,22 +40,22 @@ export function Planner(props: Props) {
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 space-y-1.5">{field('from', from)}{field('to', to)}</div>
-        <button onClick={props.onSwap} aria-label="Inverser départ et arrivée" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10"><ArrowUpDown size={18} /></button>
+        <button onClick={props.onSwap} aria-label="Inverser départ et arrivée" className="grid size-11 shrink-0 place-items-center rounded-full bg-puce"><ArrowUpDown size={18} /></button>
       </div>
 
       {editing ? (
         <div>
           <div className="flex gap-2">
-            <button onClick={() => { props.onMe(editing); setEditing(null) }} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><LocateFixed size={16} /> Ma position</button>
-            <button onClick={() => { props.onPickOnMap(editing); setEditing(null) }} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><MapPin size={16} /> Sur la carte</button>
+            <button onClick={() => { props.onMe(editing); setEditing(null) }} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-puce text-sm font-semibold"><LocateFixed size={16} /> Ma position</button>
+            <button onClick={() => { props.onPickOnMap(editing); setEditing(null) }} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-puce text-sm font-semibold"><MapPin size={16} /> Sur la carte</button>
           </div>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Piste, remontée, restaurant, parking…" aria-label="Chercher un lieu" className="mt-2 h-12 w-full rounded-xl bg-white/10 px-4 text-base outline-glace" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Piste, remontée, restaurant, parking…" aria-label="Chercher un lieu" className="mt-2 h-12 w-full rounded-xl bg-puce px-4 text-base outline-accent" />
           <ul>
             {searchPlaces(domain, q).map((item) => (
               <li key={item.id}>
-                <button onClick={() => choose(placeOf(item))} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-white/8 text-left">
+                <button onClick={() => choose(placeOf(item))} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-trait text-left">
                   <span className="chiffre truncate text-lg">{item.name}</span>
-                  <span className="shrink-0 text-xs text-slate-400">{'category' in item ? item.categoryLabel : item.kind === 'piste' ? `Piste ${item.difficulty}` : item.typeLabel}</span>
+                  <span className="shrink-0 text-xs text-doux">{'category' in item ? item.categoryLabel : item.kind === 'piste' ? `Piste ${item.difficulty}` : item.typeLabel}</span>
                 </button>
               </li>
             ))}
@@ -65,23 +65,23 @@ export function Planner(props: Props) {
         <>
           <Segmented<'ski' | 'pied'> label="Mode" value={travel} onChange={props.onTravel} options={[['ski', 'À ski'], ['pied', 'À pied']]} />
           {travel === 'ski' && <Segmented<Level> label="Difficulté maximale" value={props.level} onChange={props.onLevel} options={[['verte', 'Verte'], ['bleue', 'Bleue'], ['rouge', 'Rouge'], ['noire', 'Noire']]} />}
-          {props.message && <p role="status" className="rounded-xl bg-amber-400/15 p-3 text-sm text-amber-100">{props.message}</p>}
-          {!from || !to ? <p className="text-sm text-slate-400">Choisissez deux lieux, ou touchez n’importe quel point de la carte.</p> : null}
+          {props.message && <p role="status" className="rounded-xl bg-amber-400/15 p-3 text-sm text-alerte">{props.message}</p>}
+          {!from || !to ? <p className="text-sm text-doux">Choisissez deux lieux, ou touchez n’importe quel point de la carte.</p> : null}
           {ski && (
-            <div className="rounded-xl bg-white/10 p-3 text-sm">
+            <div className="rounded-xl bg-puce p-3 text-sm">
               <strong className="chiffre text-xl">{Math.max(1, Math.round(ski.durationMin))} min · {ski.distanceKm.toFixed(1)} km</strong>
-              <ol className="mt-2 list-decimal space-y-2 pl-5">{ski.steps.map((s, i) => <li key={i} className={s.mode === 'walk' ? 'text-amber-200' : ''}>{s.instruction}</li>)}</ol>
-              {ski.warnings.map((w) => <p key={w} className="mt-2 text-xs text-slate-400">{w}</p>)}
+              <ol className="mt-2 list-decimal space-y-2 pl-5">{ski.steps.map((s, i) => <li key={i} className={s.mode === 'walk' ? 'text-alerte' : ''}>{s.instruction}</li>)}</ol>
+              {ski.warnings.map((w) => <p key={w} className="mt-2 text-xs text-doux">{w}</p>)}
             </div>
           )}
           {foot && (
-            <div className="rounded-xl bg-white/10 p-3 text-sm">
+            <div className="rounded-xl bg-puce p-3 text-sm">
               <strong className="chiffre text-xl">{Math.round(foot.durationMin)} min · {foot.distanceKm.toFixed(1)} km à pied</strong>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-300">{foot.instructions.slice(0, 8).map((x, i) => <li key={i}>{x}</li>)}</ol>
-              <p className="mt-2 text-xs text-slate-500">{foot.source === 'local-osm' ? 'Calculé sur l’appareil avec les chemins OSM.' : 'Calculé par Valhalla sur le réseau OpenStreetMap.'} Indicatif.</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-doux">{foot.instructions.slice(0, 8).map((x, i) => <li key={i}>{x}</li>)}</ol>
+              <p className="mt-2 text-xs text-doux">{foot.source === 'local-osm' ? 'Calculé sur l’appareil avec les chemins OSM.' : 'Calculé par Valhalla sur le réseau OpenStreetMap.'} Indicatif.</p>
             </div>
           )}
-          {from && to && <button onClick={props.onShare} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold"><Share2 size={16} /> Partager cet itinéraire</button>}
+          {from && to && <button onClick={props.onShare} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-puce text-sm font-semibold"><Share2 size={16} /> Partager cet itinéraire</button>}
         </>
       )}
     </div>

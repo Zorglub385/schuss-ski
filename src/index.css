@@ -1,44 +1,126 @@
 @import 'tailwindcss';
 
+/* Schuss : bleu nuit, blanc de neige, bleu glace et le point jaune du logo.
+   Deux ambiances : claire pour le plein soleil, sombre pour le soir et la batterie. */
+:root {
+  color-scheme: light;
+  --fond: #eef3f8;
+  --carte: #ffffff;
+  --puce: rgb(15 23 42 / 0.065);
+  --trait: rgb(15 23 42 / 0.1);
+  --texte: #0f172a;
+  --doux: #526077;
+  --accent: #0369a1;
+  --sur-accent: #ffffff;
+  --ok: #047857;
+  --alerte: #92400e;
+  --verre: rgb(255 255 255 / 0.78);
+  --reflet: rgb(255 255 255 / 0.7);
+  --ombre: 0 6px 20px rgb(15 23 42 / 0.14), 0 1px 3px rgb(15 23 42 / 0.08);
+  --barre: calc(3.75rem + env(safe-area-inset-bottom));
+  --ressort: cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --fond: #0c1427;
+  --carte: #172340;
+  --puce: rgb(255 255 255 / 0.09);
+  --trait: rgb(255 255 255 / 0.11);
+  --texte: #f1f5f9;
+  --doux: #9fb0c8;
+  --accent: #38bdf8;
+  --sur-accent: #07101f;
+  --ok: #6ee7b7;
+  --alerte: #fde68a;
+  --verre: rgb(14 23 44 / 0.76);
+  --reflet: rgb(255 255 255 / 0.1);
+  --ombre: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+  --color-fond: var(--fond);
+  --color-carte: var(--carte);
+  --color-puce: var(--puce);
+  --color-trait: var(--trait);
+  --color-texte: var(--texte);
+  --color-doux: var(--doux);
+  --color-accent: var(--accent);
+  --color-sur-accent: var(--sur-accent);
+  --color-ok: var(--ok);
+  --color-alerte: var(--alerte);
+}
 @theme {
   --color-ardoise: #0f172a;
   --color-glace: #38bdf8;
-  --color-corail: #f43f5e;
+  --color-corail: #e11d48;
   --color-vert: #10b981;
   --color-jaune: #fde047;
-  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Barlow', system-ui, sans-serif;
 }
-:root { --barre: calc(4rem + env(safe-area-inset-bottom)); }
-html, body { margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--color-ardoise); color: #f1f5f9; }
-button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--color-glace); outline-offset: 2px; }
-.chiffre { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; }
-.verre { background: rgb(15 23 42 / 0.82); backdrop-filter: blur(14px); border: 1px solid rgb(255 255 255 / 0.12); }
+
+html, body { margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--color-ardoise); color: var(--texte); }
+body { -webkit-font-smoothing: antialiased; }
+/* toucher : réponse immédiate, comme une application native */
+button, a, input, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, a[href] { transition: transform 0.18s var(--ressort), opacity 0.18s, background-color 0.18s; }
+button { cursor: pointer; -webkit-user-select: none; user-select: none; }
+button:active:not(:disabled), a[href]:active { transform: scale(0.965); opacity: 0.8; transition-duration: 0.05s; }
+.ligne:active:not(:disabled) { transform: none; background: var(--puce); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chiffre { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+.titre { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 2rem; line-height: 1.05; }
+.sans-barre { scrollbar-width: none; }
+.sans-barre::-webkit-scrollbar { display: none; }
+
+/* matière translucide */
+.verre {
+  background: var(--verre);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: var(--ombre), inset 0 0 0 1px var(--reflet);
+}
+
+/* listes groupées à la iOS */
+.groupe { background: var(--carte); border-radius: 1.125rem; overflow: hidden; }
+.groupe > * + * { border-top: 1px solid var(--trait); }
+
+/* feuille : sa position suit le doigt (transform seul, donc sans recalcul de mise en page) */
 .sheet {
-  position: absolute; z-index: 15; left: 0; right: 0; bottom: var(--barre);
+  --pleine: calc(100dvh - var(--barre) - env(safe-area-inset-top) - 4.5rem);
+  position: absolute; z-index: 15; left: 0; right: 0; bottom: var(--barre); height: var(--pleine);
   display: flex; flex-direction: column;
-  border-radius: 1.25rem 1.25rem 0 0;
-  background: rgb(15 23 42 / 0.94); backdrop-filter: blur(16px);
-  border-top: 1px solid rgb(255 255 255 / 0.14);
-  transition: height 0.25s ease;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--fond);
+  box-shadow: 0 -6px 30px rgb(15 23 42 / 0.2);
+  transition: transform 0.45s var(--ressort);
+  animation: monte 0.45s var(--ressort) backwards;
 }
-.sheet-peek { height: 40dvh; }
-.sheet-full { height: calc(100dvh - var(--barre) - env(safe-area-inset-top) - 4.5rem); }
+.sheet-peek { transform: translateY(calc(var(--pleine) - 44dvh)); }
+.sheet-full { transform: translateY(0); }
+.sheet-peek .sheet-corps { overflow: hidden; touch-action: none; }
+.sheet.glisse { transition: none; }
+@keyframes monte { from { transform: translateY(100%); } }
+
 .barre {
   position: absolute; z-index: 16; left: 0; right: 0; bottom: 0; height: var(--barre);
   display: flex; padding-bottom: env(safe-area-inset-bottom);
-  background: #0f172a; border-top: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--verre); border-top: 1px solid var(--trait);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
 }
 .maplibregl-ctrl-bottom-left { bottom: var(--barre); }
 @media (min-width: 1024px) {
-  .sheet, .sheet-peek, .sheet-full { right: auto; width: 26rem; top: 4.75rem; bottom: var(--barre); height: auto; border-radius: 0; border-top: 0; background: var(--color-ardoise); }
-  .barre { right: auto; width: 26rem; }
+  .sheet, .sheet-peek, .sheet-full { right: auto; width: 26rem; top: 4.75rem; height: auto; border-radius: 0; box-shadow: none; transform: none; animation: none; }
+  .sheet-peek .sheet-corps { overflow-y: auto; touch-action: auto; }
+  .barre { right: auto; width: 26rem; background: var(--fond); }
   .maplibregl-ctrl-bottom-left { bottom: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+
 html.grand-texte { font-size: 18.5px; }
 html.eco *, html.eco *::before { animation: none !important; transition: none !important; }
-html.eco .verre, html.eco .sheet { backdrop-filter: none; background: var(--color-ardoise); }
-.apparait { animation: apparait 0.18s ease-out; }
-@keyframes apparait { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .apparait { animation: none; } }
+html.eco .verre, html.eco .barre { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fond); }
+
+.apparait { animation: apparait 0.32s var(--ressort) backwards; }
+@keyframes apparait { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+.monte { animation: monte 0.42s var(--ressort) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .apparait, .monte, button, a[href] { transition: none; animation: none; }
+}

@@ -97,6 +97,14 @@ function everyFew(c: LngLat[]): LngLat[] {
   })
 }
 
+const rings = new WeakMap<LngLat[], LngLat[]>()
+/** Toujours le même objet pour une surface : la validité du polygone (coûteuse) n'est alors calculée qu'une fois. */
+const ringOf = (area: LngLat[]) => {
+  let ring = rings.get(area)
+  if (!ring) rings.set(area, (ring = [...area, area[0]]))
+  return ring
+}
+
 /**
  * Les pistes larges sont dessinées dans OSM par un tracé nommé et une surface sans nom :
  * la surface (ou le court tronçon sans nom) est rattachée à la piste qu'elle prolonge.
@@ -148,7 +156,7 @@ export function mergeUnnamed(pistes: Piste[], elev: (p: LngLat) => number) {
       // l'axe tracé à l'intérieur d'une surface nommée qui n'a pas de tracé à elle
       const along = everyFew(segment)
       const surface = named.find(({ piste }) => (!piste.segments.length || touched.has(piste)) && compatible(piste) &&
-        along.filter((q) => piste.areas.some((area) => isInsidePolygon(q, [...area, area[0]]))).length > along.length * 0.6)
+        along.filter((q) => piste.areas.some((area) => isInsidePolygon(q, ringOf(area)))).length > along.length * 0.6)
       const match = surface ?? named.find((candidate) => {
         const { piste, points } = candidate
         if (!compatible(piste) || !close(candidate, box)) return false

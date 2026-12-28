@@ -5,14 +5,14 @@ import { ProfileChart } from './Profile'
 import { Balise, fmt } from './ui'
 
 const orient = (b: number) => ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'][Math.round(b / 45) % 8]
-const unknown = <span className="text-slate-500">non renseigné</span>
+const unknown = <span className="text-doux">non renseigné</span>
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <dl className="divide-y divide-white/10">
+    <dl className="divide-y divide-trait">
       {rows.map(([k, v]) => (
         <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
-          <dt className="text-slate-400">{k}</dt>
+          <dt className="text-doux">{k}</dt>
           <dd className="text-right font-semibold">{v ?? unknown}</dd>
         </div>
       ))}
@@ -24,12 +24,12 @@ function Big({ items }: { items: [string, string, string][] }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {items.map(([v, unit, label]) => (
-        <div key={label} className="rounded-xl bg-white/7 p-3">
+        <div key={label} className="rounded-xl bg-carte p-3">
           <p className="chiffre text-3xl leading-none">
             {v}
-            <span className="ml-0.5 text-base text-slate-400">{unit}</span>
+            <span className="ml-0.5 text-base text-doux">{unit}</span>
           </p>
-          <p className="mt-1 text-sm text-slate-400">{label}</p>
+          <p className="mt-1 text-sm text-doux">{label}</p>
         </div>
       ))}
     </div>
@@ -40,10 +40,10 @@ function Chips({ title, items, onSelect }: { title: string; items: (Piste | Lift
   if (!items.length) return null
   return (
     <div>
-      <h3 className="mb-2 font-semibold text-slate-300">{title}</h3>
+      <h3 className="mb-2 font-semibold text-doux">{title}</h3>
       <div className="flex flex-wrap gap-2">
         {items.map((it) => (
-          <button key={it.id} onClick={() => onSelect(it.id)} className="flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-3 text-sm font-semibold">
+          <button key={it.id} onClick={() => onSelect(it.id)} className="flex min-h-10 items-center gap-2 rounded-full bg-puce px-3 text-sm font-semibold">
             {it.kind === 'piste' && <Balise difficulty={it.difficulty} size={16} />}
             {it.name}
           </button>
@@ -54,7 +54,7 @@ function Chips({ title, items, onSelect }: { title: string; items: (Piste | Lift
 }
 
 const Osm = ({ ids }: { ids: number[] }) => (
-  <a className="inline-flex items-center gap-1.5 text-sm text-glace" href={`https://www.openstreetmap.org/way/${ids[0]}`} target="_blank" rel="noreferrer">
+  <a className="inline-flex items-center gap-1.5 text-sm text-accent" href={`https://www.openstreetmap.org/way/${ids[0]}`} target="_blank" rel="noreferrer">
     Voir ou corriger sur OpenStreetMap <ExternalLink size={14} />
   </a>
 )
@@ -72,7 +72,7 @@ export function PisteDetail({ item: p, domain, onSelect, onCursor, flying, onFly
   const measuredLength = p.segSamples.reduce((sum, samples) => sum + (samples.length > 1 ? samples[samples.length - 1].d : 0), 0)
   return (
     <div className="space-y-4">
-      <p className={`rounded-lg px-3 py-2 text-sm ${p.status === 'closed' || p.status === 'abandoned' || p.status === 'disused' ? 'bg-slate-500/15 text-slate-300' : p.status === 'temporary' ? 'bg-amber-400/15 text-amber-200' : p.status === 'open' ? 'bg-emerald-400/10 text-emerald-200' : 'bg-white/5 text-slate-400'}`}>{p.status === 'open' ? 'Statut OSM : ouverte' : p.status === 'closed' ? 'Statut OSM : fermée' : p.status === 'temporary' ? 'Statut OSM : arrêt temporaire' : 'Statut OSM : non renseigné (ne signifie pas ouverte)'}</p>
+      <p className={`rounded-lg px-3 py-2 text-sm ${p.status === 'closed' || p.status === 'abandoned' || p.status === 'disused' ? 'bg-slate-500/15 text-doux' : p.status === 'temporary' ? 'bg-amber-400/15 text-alerte' : p.status === 'open' ? 'bg-emerald-400/10 text-ok' : 'bg-carte text-doux'}`}>{p.status === 'open' ? 'Statut OSM : ouverte' : p.status === 'closed' ? 'Statut OSM : fermée' : p.status === 'temporary' ? 'Statut OSM : arrêt temporaire' : 'Statut OSM : non renseigné (ne signifie pas ouverte)'}</p>
       {v && (
         <p className={`rounded-xl border p-3 ${v.tone === 'trap' ? 'border-corail bg-corail/15' : 'border-vert bg-vert/15'}`}>
           <strong className="block">{v.label}</strong>
@@ -89,7 +89,7 @@ export function PisteDetail({ item: p, domain, onSelect, onCursor, flying, onFly
             ]}
           />
           <ProfileChart key={p.id} profile={pr} onCursor={onCursor} />
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-doux">
             {SLOPE_STEPS.map((s) => (
               <span key={s.label} className="flex items-center gap-1.5">
                 <i className="size-2.5 rounded-full ring-1 ring-white/40" style={{ background: s.color }} />
@@ -97,7 +97,7 @@ export function PisteDetail({ item: p, domain, onSelect, onCursor, flying, onFly
               </span>
             ))}
           </div>
-          <button onClick={onFly} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-glace font-semibold text-ardoise">
+          <button onClick={onFly} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-sur-accent">
             {flying ? <Square size={18} /> : <Play size={18} />}
             {flying ? 'Arrêter le survol' : 'Survoler la descente en 3D'}
           </button>
@@ -131,7 +131,7 @@ export function LiftDetail({ item: l, domain, onSelect, onCursor }: P<Lift>) {
   const speed = l.durationMin ? l.lengthM / (l.durationMin * 60) : null
   return (
     <div className="space-y-4">
-      <p className={`rounded-lg px-3 py-2 text-sm ${l.status === 'closed' || l.status === 'abandoned' || l.status === 'disused' ? 'bg-slate-500/15 text-slate-300' : l.status === 'temporary' ? 'bg-amber-400/15 text-amber-200' : l.status === 'open' ? 'bg-emerald-400/10 text-emerald-200' : 'bg-white/5 text-slate-400'}`}>{l.status === 'open' ? 'Statut OSM : en service' : l.status === 'closed' ? 'Statut OSM : fermé' : l.status === 'temporary' ? 'Statut OSM : arrêt temporaire' : 'Statut OSM : non renseigné (ne signifie pas en service)'}</p>
+      <p className={`rounded-lg px-3 py-2 text-sm ${l.status === 'closed' || l.status === 'abandoned' || l.status === 'disused' ? 'bg-slate-500/15 text-doux' : l.status === 'temporary' ? 'bg-amber-400/15 text-alerte' : l.status === 'open' ? 'bg-emerald-400/10 text-ok' : 'bg-carte text-doux'}`}>{l.status === 'open' ? 'Statut OSM : en service' : l.status === 'closed' ? 'Statut OSM : fermé' : l.status === 'temporary' ? 'Statut OSM : arrêt temporaire' : 'Statut OSM : non renseigné (ne signifie pas en service)'}</p>
       <Big
         items={[
           [l.year ? String(l.year) : '?', '', 'mise en service'],
@@ -140,7 +140,7 @@ export function LiftDetail({ item: l, domain, onSelect, onCursor }: P<Lift>) {
         ]}
       />
       {pr && <ProfileChart key={l.id} profile={pr} flat onCursor={onCursor} />}
-      {pr && <p className="-mt-2 text-xs text-slate-500">Profil du terrain sous la ligne.</p>}
+      {pr && <p className="-mt-2 text-xs text-doux">Profil du terrain sous la ligne.</p>}
       <Facts
         rows={[
           ['Statut OSM', l.status === 'open' ? 'En service (OSM)' : l.status === 'closed' ? 'Fermée (OSM)' : l.status === 'temporary' ? 'Arrêt temporaire' : 'Non renseigné'],

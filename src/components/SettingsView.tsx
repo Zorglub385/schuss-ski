@@ -9,7 +9,7 @@ import { Segmented } from './ui'
 export const REPO = 'https://github.com/Zorglub385/schuss-ski'
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section><h3 className="mb-1.5 text-sm font-semibold text-slate-400">{title}</h3><div className="space-y-2 rounded-2xl bg-white/5 p-3">{children}</div></section>
+  <section><h3 className="mb-1.5 px-1 text-sm font-semibold text-doux">{title}</h3><div className="space-y-2 rounded-[1.125rem] bg-carte p-3.5">{children}</div></section>
 )
 
 export function PoiChips({ value, onChange }: { value: PoiGroup[]; onChange(v: PoiGroup[]): void }) {
@@ -18,7 +18,7 @@ export function PoiChips({ value, onChange }: { value: PoiGroup[]; onChange(v: P
       {POI_GROUPS.map((g) => {
         const on = value.includes(g.id)
         return (
-          <button key={g.id} aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== g.id) : [...value, g.id])} className={`flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm font-semibold ${on ? 'border-transparent bg-white/15' : 'border-white/15 text-slate-400'}`}>
+          <button key={g.id} aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== g.id) : [...value, g.id])} className={`flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm font-semibold ${on ? 'border-transparent bg-puce' : 'border-trait text-doux'}`}>
             <span className="size-2.5 rounded-full" style={{ background: on ? g.color : 'transparent', boxShadow: `0 0 0 1.5px ${g.color}` }} />{g.label}
           </button>
         )
@@ -30,27 +30,27 @@ export function PoiChips({ value, onChange }: { value: PoiGroup[]; onChange(v: P
 interface Props {
   settings: Settings
   onChange(patch: Partial<Settings>): void
-  stationSection: ReactNode
   storageSection: ReactNode
   onInstall(): void
   onReset(): void
   footer: ReactNode
 }
 
-export function SettingsView({ settings, onChange, stationSection, storageSection, onInstall, onReset, footer }: Props) {
+export function SettingsView({ settings, onChange, storageSection, onInstall, onReset, footer }: Props) {
   const [resetting, setResetting] = useState(false)
   const link = (href: string, label: string, Icon: typeof Bug) => (
-    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3"><Icon size={18} /><span className="flex-1">{label}</span><ExternalLink size={15} className="text-slate-500" /></a>
+    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3"><Icon size={18} /><span className="flex-1">{label}</span><ExternalLink size={15} className="text-doux" /></a>
   )
   return (
     <div className="space-y-5 pb-2">
-      {stationSection}
       {!isInstalled() && (
-        <button onClick={onInstall} className="flex w-full items-center gap-3 rounded-2xl bg-glace/15 p-3 text-left">
-          <Smartphone className="text-glace" /><span className="flex-1"><strong>Installer Schuss</strong><span className="block text-xs text-slate-300">Sur l’écran d’accueil, même sans réseau</span></span><ChevronRight size={18} />
+        <button onClick={onInstall} className="flex w-full items-center gap-3 rounded-2xl bg-accent/15 p-3 text-left">
+          <Smartphone className="text-accent" /><span className="flex-1"><strong>Installer Schuss</strong><span className="block text-xs text-doux">Sur l’écran d’accueil, même sans réseau</span></span><ChevronRight size={18} />
         </button>
       )}
       <Section title="Affichage">
+        <p className="text-sm">Apparence</p>
+        <Segmented<Settings['theme']> label="Apparence" value={settings.theme} onChange={(theme) => onChange({ theme })} options={[['auto', 'Auto'], ['clair', 'Claire'], ['sombre', 'Sombre']]} />
         <p className="text-sm">Fond de carte</p>
         <Segmented<Settings['base']> label="Fond de carte" value={settings.base} onChange={(base) => onChange({ base })} options={[['hiver', 'Hiver'], ['satellite', 'Photo'], ['plan', 'Plan IGN']]} />
         <Switch label="Relief 3D" checked={settings.relief} onChange={(relief) => onChange({ relief })} />
@@ -75,10 +75,10 @@ export function SettingsView({ settings, onChange, stationSection, storageSectio
         {link(`${REPO}/issues/new?template=idee.yml`, 'Proposer une idée', Download)}
         <button onClick={() => setResetting(true)} className="min-h-11 w-full text-sm text-corail">Réinitialiser les réglages</button>
       </Section>
-      <div className="space-y-1 text-xs text-slate-500">{footer}</div>
+      <div className="space-y-1 text-xs text-doux">{footer}</div>
       {resetting && (
         <Dialog title="Réinitialiser les réglages ?" onClose={() => setResetting(false)}>
-          <p className="text-sm text-slate-300">Vos favoris et préférences reviennent à zéro. Les stations téléchargées sont conservées.</p>
+          <p className="text-sm text-doux">Vos favoris et préférences reviennent à zéro. Les stations téléchargées sont conservées.</p>
           <button onClick={() => { setResetting(false); onReset() }} className={`mt-4 ${PRIMARY}`}>Réinitialiser</button>
           <button onClick={() => setResetting(false)} className={`mt-2 ${SECONDARY}`}>Annuler</button>
         </Dialog>
